@@ -518,6 +518,14 @@ body.show .fab{display:none}
 }
 
 .lg-small{font-size:12px!important;color:var(--mute)}
+
+/* Catalogue des extensions */
+#setq{margin:10px 0}
+.setlist{display:grid;gap:6px;max-height:60vh;overflow:auto;margin-bottom:8px}
+.setrow{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:56px;color:var(--ink)}
+.setrow:hover{border-color:var(--em)}
+.setlogo{height:36px;display:grid;place-items:center}.setlogo img{max-width:88px;max-height:36px;object-fit:contain}
+.setrow b{display:block;font-size:15px}.setrow small{display:block;color:var(--mute);font-size:12px}.setrow em{color:var(--pos);font-style:normal;font-weight:700}
 </style>
 
 <script src="config.js"></script>

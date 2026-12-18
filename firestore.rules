@@ -5,5 +5,13 @@ service cloud.firestore {
     match /users/{uid}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
+    // Liste anonyme des cartes à coter en français (identifiant de carte, prix, date) : lisible par la tâche hebdomadaire.
+    match /wanted/{id} {
+      allow read: if true;
+      allow create, update: if request.auth != null && id.size() <= 40
+        && request.resource.data.keys().hasOnly(['p', 't'])
+        && request.resource.data.p is number && request.resource.data.p >= 0 && request.resource.data.p < 100000
+        && request.resource.data.t is string && request.resource.data.t.size() == 10;
+    }
   }
 }

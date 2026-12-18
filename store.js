@@ -93,7 +93,7 @@
     if (!CFG || !window.firebase) { mode = 'local'; root = localDb(); resolveDb(root); return }
     try {
       firebase.initializeApp(CFG);
-      const fs = firebase.firestore();
+      const fs = firebase.firestore(); FS = fs;
       try { await fs.enablePersistence({ synchronizeTabs: true }) } catch (e) { /* un autre onglet ou navigateur privé : pas de cache hors ligne */ }
       const auth = firebase.auth(); let closeLogin = null;
       auth.onAuthStateChanged(u => {
@@ -142,6 +142,9 @@
       return null;
     }
   };
-  window.Store = { mode: () => mode, user: () => user, ready: dbReady };
+  /* Données partagées entre tous les comptes (liste anonyme des cartes à coter) */
+  let FS = null;
+  window.Store = { mode: () => mode, user: () => user, ready: dbReady,
+    pub: async (path, obj) => { if (mode !== 'cloud' || !FS) return; const [c, id] = path.split('/'); await FS.collection(c).doc(id).set(obj) } };
   start();
 })();

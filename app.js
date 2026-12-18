@@ -193,7 +193,7 @@ function classeur(){const ql=q.trim().toLowerCase();
   const f=list.filter(c=>(bnd!=='30C'||sec==='all'||c.sec===sec)&&(own==='all'||(own==='wish'?!!st[c.id]?.wish&&!num(st[c.id]?.qty):(own==='have')===(num(st[c.id]?.qty)>0)))&&(!ql||c.nm.toLowerCase().includes(ql)||c.n.toLowerCase().includes(ql)));
   const have=list.filter(c=>num(st[c.id]?.qty)>0).length,shown=f.filter(c=>num(st[c.id]?.qty)>0),val=shown.reduce((a,c)=>a+num(st[c.id].qty)*num(st[c.id].ebay),0);
   const leaves=[];for(let i=0;i<f.length;i+=9)leaves.push(f.slice(i,i+9));
-  return `<div class="tools">${bins.map(([k,l])=>`<button class="chip" data-bnd="${esc(k)}" aria-pressed="${bnd===k}">${esc(l)}</button>`).join('')}<button class="btn sm alt" data-act="addSet">+ Extension</button>${bnd!=='30C'?'<button class="btn sm alt" data-act="editSet">Modifier la liste</button>':''}</div>
+  return `<div class="tools">${bins.map(([k,l])=>`<button class="chip" data-bnd="${esc(k)}" aria-pressed="${bnd===k}">${esc(l)}</button>`).join('')}<button class="btn sm" data-act="addSet">Toutes les extensions</button>${bnd!=='30C'?'<button class="btn sm alt" data-act="editSet">Modifier la liste</button>':''}</div>
   ${bnd==='30C'?`<div class="tools">${['all','main','pika','sec','cc'].map(k=>`<button class="chip" data-sec="${k}" aria-pressed="${sec===k}">${k==='all'?'Toutes':SECS[k]}</button>`).join('')}</div>`:''}
   <div class="tools">${[['all','Toutes'],['have','Possédées'],['miss','Manquantes'],['wish','Souhaits']].map(([k,l])=>`<button class="chip" data-own="${k}" aria-pressed="${own===k}">${l}</button>`).join('')}
   <input class="search" id="q" type="search" placeholder="Chercher un nom ou un n°" value="${esc(q)}" aria-label="Chercher">
@@ -735,7 +735,9 @@ function openScan(){if(scanAuto===null){scanAuto=lsGet('pk_sauto')!=='0';scanPho
   async function handle(card,src,q){drawQuad(null);const cv=cvOf(card),url=URL.createObjectURL(await toBlob(cv,.8));
     cur={card,cv,url,src,q,cands:[],pick:null,read:'',state:'read'};paint();
     let rd;try{rd=await readCard(card)}catch(e){cur.state='ocrfail';paint();return}
-    const m=matchCard(rd);cur.read=m.read;cur.title=m.title;cur.cands=m.m;
+    let m=matchCard(rd);
+    if(!m.sure){try{const g=await tcgLookup(rd);if(g&&(!m.m.length||g.sc>m.m[0].sc)){m={...m,m:[g,...m.m.filter(x=>x.id!==g.id)],sure:g.sure}}}catch(e){}}
+    cur.read=m.read;cur.title=m.title;cur.cands=m.m;
     if(m.sure&&scanAuto){cur.pick=m.m[0].id;return commit(true)}
     cur.state=m.m.length?'choose':'none';if(m.m.length)cur.pick=m.m[0].id;paint()}
   function paint(){const c=cur;if(!c){res.innerHTML=added.length?lastHtml():'<p class="note" style="margin:0">Les cartes scannées apparaissent ici. Tu peux annuler la dernière à tout moment.</p>';return}
@@ -749,6 +751,7 @@ function openScan(){if(scanAuto===null){scanAuto=lsGet('pk_sauto')!=='0';scanPho
   const lastHtml=()=>{const x=added[0];return `<div class="lv-cur"><img src="${x.url}" alt=""><div class="lv-cd"><p style="margin:0"><b>${esc(x.label)}</b></p><p class="note" style="margin:0">${esc(x.what)}</p><div class="acts"><button class="btn sm alt" data-undo>Annuler</button></div></div></div>
      ${added.length>1?`<div class="sc-recent">${added.slice(1,9).map(y=>`<figure><img src="${y.url}" alt=""><figcaption>${esc(y.label)}</figcaption></figure>`).join('')}</div>`:''}`};
   async function commit(auto){const c=cur;if(!c||!c.pick||c.saving)return;c.saving=true;
+    const pend=c.cands.find(x=>x.id===c.pick&&x.setId);if(pend){try{await openTcgSet(pend.setId,false);buildXI()}catch(e){toast('Extension introuvable');c.saving=false;return}}
     const prev=getCard(c.pick),inf=cardInfo(c.pick),n={qty:0,...(prev||{})};
     const keep=false;
     if(scanMode==='add')n.qty=num(n.qty)+1;
@@ -778,6 +781,17 @@ function openScan(){if(scanAuto===null){scanAuto=lsGet('pk_sauto')!=='0';scanPho
   document.addEventListener('visibilitychange',function vis(){if(closed){document.removeEventListener('visibilitychange',vis);return}if(!document.hidden&&video.paused)video.play().catch(()=>{})});
   paint();showCnt();startCam();ocrWorker().catch(()=>{})}
 
+/* Recherche d'une carte dans toutes les extensions TCGdex : numéro « 149/128 » → extensions de 128 cartes → carte 149, vérifiée avec le nom lu */
+async function tcgLookup({nums,title}){if(!nums.length)return null;const sets=await allSets();let best=null;
+  for(const x of nums.slice(0,2)){const off=+x.b;const cand=sets.filter(s=>s.official===off&&!/^30th/.test(s.id)).slice(-6);
+    for(const st of cand){for(const v of numVariants(x.a).slice(0,4)){const ids=[...new Set([String(+v).padStart(3,'0'),String(+v)])];
+      for(const lid of ids){let j=null;try{j=await tcgJson('cards/'+encodeURIComponent(st.id+'-'+lid))}catch(e){continue}
+        if(!j||!j.name)continue;const ns=nameSim(title,j.name),ex=v===x.a,sc=(ex?.35:0)+ns*.65;
+        if(!best||sc>best.sc){const n=/^\d+$/.test(j.localId)?j.localId+'/'+String(st.official).padStart(String(j.localId).length,'0'):String(j.localId);
+          best={id:setKey(st.id)+'~'+slug(n),c:{n,nm:String(j.name)},set:st.name,setId:st.id,sc,ex,sure:ex&&ns>=.6}}
+        break}}}}
+  return best&&best.sc>=.35?best:null}
+
 /* ---------- Prix automatiques : cartes via TCGdex (prix Cardmarket), scellé via prices.json ---------- */
 const TCG='https://api.tcgdex.net/v2/fr/';
 let pricing=false;
@@ -787,48 +801,64 @@ const manualLock=o=>o&&o.src==='Manuel'&&age(o.ebayDate)!=null&&age(o.ebayDate)<
 let PJ=null;
 async function loadPJ(){try{const r=await fetch('prices.json?t='+Date.now(),{cache:'no-store'});if(r.ok)PJ=await r.json()}catch(e){}return PJ}
 const pjFresh=()=>PJ&&/^\d{4}-\d\d-\d\d$/.test(PJ.date||'')&&age(PJ.date)<=14;
+const frCote=tcg=>{const f=PJ&&PJ.cards&&PJ.cards[tcg];if(!f||!num(f.p))return null;const d=/^\d{4}-\d\d-\d\d$/.test(f.d||'')?f.d:PJ.date;return d&&age(d)<=30?{...f,d}:null};
 function frRatio(r){const R=PJ&&PJ.ratio;if(!pjFresh()||!R)return 0;const v=num(R.byRarity&&R.byRarity[r])||num(R.default);return v>0.2&&v<2?v:0}
 function sealedPrices(){if(!pjFresh())return 0;const items=Array.isArray(PJ.items)?PJ.items:[],d=PJ.date;let n=0;
   for(const[id,p]of Object.entries(P)){const it=items.find(x=>x&&x.name===p.name);if(!it||!num(it.price)||manualLock(p))continue;if((p.ebayDate||'')>=d&&num(p.ebay)===num(it.price))continue;setP(id,{...p,ebay:Math.round(num(it.price)*100)/100,ebayDate:d,src:String(it.src||'Revente FR estimée').slice(0,60)});n++}
   return n}
 /* Prix d'une carte : cote française relevée par Claude si elle existe, sinon prix Cardmarket du jour corrigé par le coefficient FR */
-function cardPrice(tcg,rar,cm){const fr=pjFresh()&&PJ.cards&&PJ.cards[tcg];
-  if(fr&&num(fr.p))return{v:num(fr.p),src:String(fr.src||'Ventes FR').slice(0,50),d:PJ.date};
+function cardPrice(tcg,rar,cm){const fr=frCote(tcg);
+  if(fr)return{v:num(fr.p),src:String(fr.src||'Ventes FR').slice(0,50),d:fr.d};
   const p=cmPrice(cm);if(!p)return null;const k=frRatio(rar);
   return k?{v:p*k,src:'Cardmarket × coef. FR '+k.toFixed(2).replace('.',','),d:today()}:{v:p,src:'Cardmarket toutes langues',d:today()}}
+/* Cartes suivies : on publie, sans rien qui identifie la personne, l'identifiant et le prix des cartes possédées de plus de 2 €, pour que la tâche hebdomadaire relève leur cote FR */
+function pub(tcg,p){if(!(p>=2)||!window.Store||!Store.pub)return;const k='pk_pub_'+tcg;if(lsGet(k)===today())return;lsSet(k,today());Store.pub('wanted/'+tcg,{p:Math.round(p*100)/100,t:today()}).catch(()=>{})}
 async function updatePrices(force){if(pricing||!db)return;pricing=true;const st=$('#status');await loadPJ();
   const list=allCards().filter(({info,o})=>info&&info.tcg&&o&&(num(o.qty)>0||o.wish)&&!manualLock(o)&&(force||o.ebayDate!==today())).map(x=>({k:'c',id:x.id,tcg:x.info.tcg,r:x.info.r}))
     .concat(Object.entries(S).filter(([,s])=>s&&s.tcg&&num(s.qty)>0&&!manualLock(s)&&(force||s.ebayDate!==today())).map(([id,s])=>({k:'s',id,tcg:s.tcg,r:''})));
   let done=0,ok=0,none=0,err=0,fr=0;const q=list.slice();
   const put=(x,c,j)=>{const v=Math.round(c.v*100)/100,o=x.k==='c'?(getCard(x.id)||{qty:0}):S[x.id];if(!o)return;const n={...o,ebay:v,ebayDate:c.d,src:c.src};if(j&&x.k==='s'&&typeof j.image==='string')n.img=j.image;if(j&&j.pricing&&j.pricing.cardmarket){const m=cmPrice(j.pricing.cardmarket);if(m)n.cm=Math.round(m*100)/100}x.k==='c'?setCard(x.id,n):setS(x.id,n)};
   const work=async()=>{while(q.length){const x=q.shift();
-    const frc=pjFresh()&&PJ.cards&&PJ.cards[x.tcg];
-    if(frc&&num(frc.p)){put(x,cardPrice(x.tcg,x.r,null));ok++;fr++;done++;continue}
-    try{const r=await fetch(TCG+'cards/'+encodeURIComponent(x.tcg));if(!r.ok)throw new Error(r.status);const j=await r.json(),c=cardPrice(x.tcg,x.r,j&&j.pricing&&j.pricing.cardmarket);
+    if(frCote(x.tcg)){put(x,cardPrice(x.tcg,x.r,null));pub(x.tcg,num(getCard(x.id)?.cm)||num(frCote(x.tcg).p));ok++;fr++;done++;continue}
+    try{const r=await fetch(TCG+'cards/'+encodeURIComponent(x.tcg));if(!r.ok)throw new Error(r.status);const j=await r.json(),c=cardPrice(x.tcg,(j&&j.rarity)||RL[x.r]||'',j&&j.pricing&&j.pricing.cardmarket);if(j&&j.pricing)pub(x.tcg,cmPrice(j.pricing.cardmarket));
       if(c){put(x,c,j);ok++}else none++}
     catch(e){err++}done++;if(st&&list.length)st.textContent=`Mise à jour des prix des cartes… ${done}/${list.length}`}};
   await Promise.all([work(),work(),work(),work()]);
   const sealed=sealedPrices();
   if(!err)lsSet('pk_tcgd',today());pricing=false;
-  if(st)st.textContent=(Store.mode()==='local'?'Enregistré sur cet appareil':'Synchronisé')+(err?` · ${err} prix non récupérés (connexion ?)`:' · prix à jour')+(pjFresh()?` · cotes FR du ${fmtD(PJ.date)}`:' · pas encore de cotes FR');
+  if(st)st.textContent=(Store.mode()==='local'?'Enregistré sur cet appareil':'Synchronisé')+(err?` · ${err} prix non récupérés (connexion ?)`:' · prix à jour')+(pjFresh()?` · cotes FR du ${fmtD(PJ.date)}`:' · pas encore de cotes FR')+` (${fr} cartes)`;
   if(force||ok||sealed)toast(`${ok} prix de cartes (dont ${fr} cotes FR)${sealed?` et ${sealed} de scellé`:''} mis à jour${none?` · ${none} sans prix`:''}${err?` · ${err} erreurs`:''}`);
   render()}
 function autoPrices(){if(lsGet('pk_tcgd')!==today())updatePrices(false)}
 
 /* ---------- Importer une extension depuis TCGdex (liste, images, prix) ---------- */
 async function tcgJson(p){const r=await fetch(TCG+p);if(!r.ok)throw new Error(r.status);return r.json()}
+/* Toutes les extensions françaises (TCGdex), sans les extensions numériques de Pokémon TCG Pocket */
+let ALLSETS=null;
+async function allSets(){if(ALLSETS)return ALLSETS;try{const c=JSON.parse(lsGet('pk_sets')||'null');if(c&&c.d===today()&&Array.isArray(c.l)){ALLSETS=c.l;return ALLSETS}}catch(e){}
+  const l=(await tcgJson('sets')).filter(x=>x&&x.id&&!/^(A\d|B\d|P-A)/.test(x.id)).map(x=>({id:String(x.id),name:String(x.name||x.id),logo:typeof x.logo==='string'?x.logo:'',official:num(x.cardCount&&x.cardCount.official),total:num(x.cardCount&&x.cardCount.total)}));
+  ALLSETS=l;lsSet('pk_sets',JSON.stringify({d:today(),l}));return l}
+const setKey=id=>id==='30th'||id==='30th-c'?'30C':'tcg-'+slug(id);
+/* Ouvre (et crée au besoin) le classeur d'une extension */
+async function openTcgSet(id,nav=true){const k=setKey(id);
+  if(!(k==='30C'||SETS[k])){const s=await tcgJson('sets/'+encodeURIComponent(id)),off=num(s.cardCount&&s.cardCount.official)||'';
+    const cards=(s.cards||[]).map(c=>[off&&/^\d+$/.test(c.localId)?c.localId+'/'+String(off).padStart(String(c.localId).length,'0'):String(c.localId),String(c.name||''),'',String(c.id||''),String(c.image||'')]);
+    SETS[k]={name:String(s.name||'Extension'),tcg:String(s.id),cards};save('sets/'+k,SETS[k])}
+  if(nav){bnd=k;tab='classeur';sec='all';own='all';q='';anim=true;try{history.replaceState(null,'','#classeur')}catch(e){}render();window.scrollTo({top:0})}
+  return k}
 function importSetSheet(){
-  sheet(`<h3>Ajouter une extension</h3><p class="note">Choisis la série puis l'extension : la liste des cartes, leurs images et leurs prix viennent de TCGdex.</p>
-   <div class="form"><label class="full">Série<select name="ser"><option value="">Chargement…</option></select></label><label class="full">Extension<select name="set" disabled><option value="">—</option></select></label></div>
-   <p class="note" id="isinfo"></p><div class="acts"><button class="btn" data-ok disabled>Ajouter ce classeur</button><button class="btn alt" data-man>Saisir une liste à la main</button><button class="btn alt" data-close>Annuler</button></div>`,(el,close)=>{
-    const ser=el.querySelector('[name=ser]'),set=el.querySelector('[name=set]'),ok=el.querySelector('[data-ok]'),info=el.querySelector('#isinfo');let sets=[];
-    tcgJson('series').then(l=>{ser.innerHTML='<option value="">— Choisir —</option>'+l.slice().reverse().map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}).catch(()=>{ser.innerHTML='<option value="">TCGdex inaccessible</option>'});
-    ser.onchange=async()=>{set.disabled=true;ok.disabled=true;set.innerHTML='<option>Chargement…</option>';try{const s=await tcgJson('series/'+encodeURIComponent(ser.value));sets=s.sets||[];set.innerHTML='<option value="">— Choisir —</option>'+sets.slice().reverse().map(x=>`<option value="${esc(x.id)}">${esc(x.name)} (${num(x.cardCount&&x.cardCount.total)} cartes)</option>`).join('');set.disabled=false}catch(e){set.innerHTML='<option>Erreur</option>'}};
-    set.onchange=()=>{ok.disabled=!set.value;const x=sets.find(s=>s.id===set.value);info.textContent=x?`${num(x.cardCount&&x.cardCount.official)} cartes numérotées, ${num(x.cardCount&&x.cardCount.total)} au total.`:''};
-    el.querySelector('[data-man]').onclick=()=>{close();editSet()};
-    ok.onclick=async()=>{ok.disabled=true;ok.textContent='Import…';try{const s=await tcgJson('sets/'+encodeURIComponent(set.value)),off=num(s.cardCount&&s.cardCount.official)||'';
-      const cards=(s.cards||[]).map(c=>[off&&/^\d+$/.test(c.localId)?c.localId+'/'+String(off).padStart(String(c.localId).length,'0'):String(c.localId),String(c.name||''),'',String(c.id||''),String(c.image||'')]);
-      const k='tcg-'+slug(s.id);SETS[k]={name:String(s.name||'Extension'),tcg:String(s.id),cards};save('sets/'+k,SETS[k]);bnd=k;toast(`${cards.length} cartes ajoutées`);close()}catch(e){toast('Import impossible');ok.disabled=false;ok.textContent='Ajouter ce classeur'}}})}
+  sheet(`<h3>Toutes les extensions</h3><p class="note">Toutes les extensions françaises, de Set de Base à aujourd'hui. Touche une extension pour ouvrir son classeur : la liste, les images et les prix viennent de TCGdex.</p>
+   <input id="setq" type="search" placeholder="Chercher une extension (ex. 151, Évolutions…)" autocomplete="off" aria-label="Chercher une extension">
+   <div class="setlist" id="setl"><p class="note">Chargement…</p></div>
+   <div class="acts"><button class="btn alt" data-man>Saisir une liste à la main</button><button class="btn alt" data-close>Fermer</button></div>`,(el,close)=>{
+    const box=el.querySelector('#setl'),inp=el.querySelector('#setq');let list=[];
+    const draw=()=>{const t=normName(inp.value);const f=list.filter(x=>!t||normName(x.name).includes(t)||x.id.toLowerCase().includes(inp.value.trim().toLowerCase())).slice().reverse();
+      box.innerHTML=f.length?f.map(x=>{const k=setKey(x.id),st=k==='30C'?C:X,have=(k==='30C'||SETS[k])?binderCards(k).filter(c=>num(st[c.id]?.qty)>0).length:0;
+        return `<button type="button" class="setrow" data-set="${esc(x.id)}"><span class="setlogo">${x.logo?`<img src="${esc(x.logo)}.webp" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span><b>${esc(x.name)}</b><small>${x.official?x.official+' cartes numérotées · ':''}${x.total} au total${have?` · <em>${have} possédée${have>1?'s':''}</em>`:''}</small></span></button>`}).join(''):'<p class="note">Aucune extension.</p>'};
+    allSets().then(l=>{list=l;draw()}).catch(()=>{box.innerHTML='<p class="note">TCGdex inaccessible : vérifie ta connexion.</p>'});
+    inp.addEventListener('input',draw);
+    box.addEventListener('click',async e=>{const b=e.target.closest('[data-set]');if(!b)return;b.disabled=true;b.querySelector('small').textContent='Ouverture…';try{close();await openTcgSet(b.dataset.set)}catch(x){toast('Ouverture impossible')}});
+    el.querySelector('[data-man]').onclick=()=>{close();editSet()}},'wide2')}
 
 /* ---------- Sauvegarde complète : exporter, importer, compte ---------- */
 async function exportBackup(){if(!dl){toast('Export indisponible');return}toast('Préparation de la sauvegarde…');
