@@ -1,7 +1,17 @@
 {
  "date": "",
- "note": "Prix de revente du scellé (France), mis à jour chaque semaine par Claude. 'watch' liste les produits à coter.",
+ "note": "Cotes du marché français, mises à jour chaque semaine par une tâche Claude. items = scellé (prix de revente FR). cards = cartes (médiane des ventes conclues sur eBay.fr), par identifiant TCGdex. ratio = prix FR / prix Cardmarket toutes langues, appliqué aux cartes non cotées. sets = extensions suivies. watch = produits scellés à coter.",
+ "sets": [
+  "30th",
+  "30th-c",
+  "me06"
+ ],
  "items": [],
+ "cards": {},
+ "ratio": {
+  "default": 0,
+  "byRarity": {}
+ },
  "watch": [
   "Booster 30e Anniversaire",
   "Booster Règne Delta",

@@ -130,7 +130,7 @@ function bilan(t){const cp=completion(),all=SET.length,h=Object.values(cp).reduc
    <div class="row"><span>Plus-value</span><b class="${cls(t.valS-t.spentS)}">${sgn(t.valS-t.spentS)}</b></div></section>
   </div>
   <h2>Prix du marché</h2><div class="card"><p style="margin:0"><b>${t.stale}</b> élément${t.stale>1?'s':''} sans prix ou avec un prix de plus de 7 jours (en rouge dans les listes).</p>
-  <p class="note">Cartes : moyenne Cardmarket des ventes sur 7 jours, relevée automatiquement chaque jour via TCGdex (prix toutes langues : une carte FR se vend souvent un peu moins). Scellé : prix de revente réaliste estimé chaque semaine par Claude d'après les ventes FR sur eBay et Vinted. Un prix que tu mets à la main est gardé 14 jours.</p><div class="acts" style="margin-top:8px"><button class="btn sm" data-act="prices">Mettre à jour les prix maintenant</button></div></p></div>`}
+  <p class="note">Cartes : cote du marché français. Chaque semaine, Claude relève la médiane des ventes conclues en France (eBay.fr) pour les cartes qui valent quelque chose, et calcule l'écart entre le prix FR et le prix Cardmarket toutes langues. Chaque jour, l'appli suit le prix Cardmarket (TCGdex) corrigé de cet écart pour les autres cartes. Scellé : prix de revente réaliste estimé chaque semaine par Claude d'après les ventes FR sur eBay et Vinted. La source de chaque prix est indiquée ; un prix que tu mets à la main est gardé 14 jours.</p><div class="acts" style="margin-top:8px"><button class="btn sm" data-act="prices">Mettre à jour les prix maintenant</button></div></p></div>`}
 
 /* ---------- Vignettes : photo perso si elle existe, sinon dessin du type de produit aux couleurs de la série ---------- */
 const PAL={DLR:['#0c8a63','#05402f','#c9f2e2'],'30C':['#e9b021','#9a6806','#fff2c9'],AUT:['#7d8c86','#3c4843','#e4ebe8']};
@@ -775,21 +775,35 @@ const TCG='https://api.tcgdex.net/v2/fr/';
 let pricing=false;
 const cmPrice=cm=>!cm?0:num(cm.avg7)||num(cm.avg30)||num(cm.trend)||num(cm.avg)||num(cm['avg7-holo'])||num(cm['trend-holo'])||0;
 const manualLock=o=>o&&o.src==='Manuel'&&age(o.ebayDate)!=null&&age(o.ebayDate)<14;
-async function sealedPrices(){try{const r=await fetch('prices.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return 0;const j=await r.json(),items=j&&Array.isArray(j.items)?j.items:[];let n=0;const d=/^\d{4}-\d\d-\d\d$/.test(j.date||'')?j.date:today();
-  for(const[id,p]of Object.entries(P)){const it=items.find(x=>x&&x.name===p.name);if(!it||!num(it.price)||manualLock(p))continue;if((p.ebayDate||'')>=d)continue;setP(id,{...p,ebay:Math.round(num(it.price)*100)/100,ebayDate:d,src:String(it.src||'Cote Claude').slice(0,60)});n++}
-  META.sealed={date:d};return n}catch(e){return 0}}
-async function updatePrices(force){if(pricing||!db)return;pricing=true;const st=$('#status');
-  const list=allCards().filter(({info,o})=>info&&info.tcg&&o&&(num(o.qty)>0||o.wish)&&!manualLock(o)&&(force||o.ebayDate!==today())).map(x=>({k:'c',id:x.id,tcg:x.info.tcg}))
-    .concat(Object.entries(S).filter(([,s])=>s&&s.tcg&&num(s.qty)>0&&!manualLock(s)&&(force||s.ebayDate!==today())).map(([id,s])=>({k:'s',id,tcg:s.tcg})));
-  let done=0,ok=0,none=0,err=0;const q=list.slice();
-  const work=async()=>{while(q.length){const x=q.shift();try{const r=await fetch(TCG+'cards/'+encodeURIComponent(x.tcg));if(!r.ok)throw new Error(r.status);const j=await r.json(),p=cmPrice(j&&j.pricing&&j.pricing.cardmarket);
-      if(p){const v=Math.round(p*100)/100;if(x.k==='c'){const o=getCard(x.id)||{qty:0};setCard(x.id,{...o,ebay:v,ebayDate:today(),src:'Cardmarket 7 j'})}else if(S[x.id])setS(x.id,{...S[x.id],ebay:v,ebayDate:today(),src:'Cardmarket 7 j'});ok++}else none++}
+/* prices.json : cotes françaises relevées chaque semaine par Claude (scellé, cartes, coefficient FR) */
+let PJ=null;
+async function loadPJ(){try{const r=await fetch('prices.json?t='+Date.now(),{cache:'no-store'});if(r.ok)PJ=await r.json()}catch(e){}return PJ}
+const pjFresh=()=>PJ&&/^\d{4}-\d\d-\d\d$/.test(PJ.date||'')&&age(PJ.date)<=14;
+function frRatio(r){const R=PJ&&PJ.ratio;if(!pjFresh()||!R)return 0;const v=num(R.byRarity&&R.byRarity[r])||num(R.default);return v>0.2&&v<2?v:0}
+function sealedPrices(){if(!pjFresh())return 0;const items=Array.isArray(PJ.items)?PJ.items:[],d=PJ.date;let n=0;
+  for(const[id,p]of Object.entries(P)){const it=items.find(x=>x&&x.name===p.name);if(!it||!num(it.price)||manualLock(p))continue;if((p.ebayDate||'')>=d&&num(p.ebay)===num(it.price))continue;setP(id,{...p,ebay:Math.round(num(it.price)*100)/100,ebayDate:d,src:String(it.src||'Revente FR estimée').slice(0,60)});n++}
+  return n}
+/* Prix d'une carte : cote française relevée par Claude si elle existe, sinon prix Cardmarket du jour corrigé par le coefficient FR */
+function cardPrice(tcg,rar,cm){const fr=pjFresh()&&PJ.cards&&PJ.cards[tcg];
+  if(fr&&num(fr.p))return{v:num(fr.p),src:String(fr.src||'Ventes FR').slice(0,50),d:PJ.date};
+  const p=cmPrice(cm);if(!p)return null;const k=frRatio(rar);
+  return k?{v:p*k,src:'Cardmarket × coef. FR '+k.toFixed(2).replace('.',','),d:today()}:{v:p,src:'Cardmarket toutes langues',d:today()}}
+async function updatePrices(force){if(pricing||!db)return;pricing=true;const st=$('#status');await loadPJ();
+  const list=allCards().filter(({info,o})=>info&&info.tcg&&o&&(num(o.qty)>0||o.wish)&&!manualLock(o)&&(force||o.ebayDate!==today())).map(x=>({k:'c',id:x.id,tcg:x.info.tcg,r:x.info.r}))
+    .concat(Object.entries(S).filter(([,s])=>s&&s.tcg&&num(s.qty)>0&&!manualLock(s)&&(force||s.ebayDate!==today())).map(([id,s])=>({k:'s',id,tcg:s.tcg,r:''})));
+  let done=0,ok=0,none=0,err=0,fr=0;const q=list.slice();
+  const put=(x,c)=>{const v=Math.round(c.v*100)/100,o=x.k==='c'?(getCard(x.id)||{qty:0}):S[x.id];if(!o)return;const n={...o,ebay:v,ebayDate:c.d,src:c.src};x.k==='c'?setCard(x.id,n):setS(x.id,n)};
+  const work=async()=>{while(q.length){const x=q.shift();
+    const frc=pjFresh()&&PJ.cards&&PJ.cards[x.tcg];
+    if(frc&&num(frc.p)){put(x,cardPrice(x.tcg,x.r,null));ok++;fr++;done++;continue}
+    try{const r=await fetch(TCG+'cards/'+encodeURIComponent(x.tcg));if(!r.ok)throw new Error(r.status);const j=await r.json(),c=cardPrice(x.tcg,x.r,j&&j.pricing&&j.pricing.cardmarket);
+      if(c){put(x,c);ok++}else none++}
     catch(e){err++}done++;if(st&&list.length)st.textContent=`Mise à jour des prix des cartes… ${done}/${list.length}`}};
   await Promise.all([work(),work(),work(),work()]);
-  const sealed=await sealedPrices();
+  const sealed=sealedPrices();
   if(!err)lsSet('pk_tcgd',today());pricing=false;
-  if(st)st.textContent=(Store.mode()==='local'?'Enregistré sur cet appareil':'Synchronisé')+(err?` · ${err} prix non récupérés (connexion ?)`:' · prix à jour');
-  if(force||ok||sealed)toast(`${ok} prix de cartes${sealed?` et ${sealed} de scellé`:''} mis à jour${none?` · ${none} sans prix sur Cardmarket`:''}${err?` · ${err} erreurs`:''}`);
+  if(st)st.textContent=(Store.mode()==='local'?'Enregistré sur cet appareil':'Synchronisé')+(err?` · ${err} prix non récupérés (connexion ?)`:' · prix à jour')+(pjFresh()?` · cotes FR du ${fmtD(PJ.date)}`:' · pas encore de cotes FR');
+  if(force||ok||sealed)toast(`${ok} prix de cartes (dont ${fr} cotes FR)${sealed?` et ${sealed} de scellé`:''} mis à jour${none?` · ${none} sans prix`:''}${err?` · ${err} erreurs`:''}`);
   render()}
 function autoPrices(){if(lsGet('pk_tcgd')!==today())updatePrices(false)}
 
