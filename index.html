@@ -490,7 +490,7 @@ input,select,textarea{border-radius:6px;background:var(--paper)}
 /* nom et prix au survol, comme une étiquette */
 .leaf .tile::after{content:attr(aria-label);position:absolute;left:0;right:0;bottom:-2px;transform:translateY(100%);font:500 11px/1.2 var(--ff);color:#8c8984;
  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s;pointer-events:none}
-@media(hover:hover){.leaf .tile:hover::after{opacity:1}}
+@media(hover:hover) and (pointer:fine){.leaf .tile:hover::after{opacity:1}}
 /* bandeau « plus belles cartes » et vitrine : cartes sans légende chargée */
 .strip .tile .cap,.vgrid .tile .cap{display:grid;padding-top:6px}
 .strip .tile .cf,.vgrid .tile .cf{background:transparent;box-shadow:none}
