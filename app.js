@@ -156,7 +156,10 @@ const HOLO=new Set(['R','DR','IR','SIR','FR','RGB','CC','PK']);
 const RCOL={C:'#9aa3b2',R:'#2a75bb',DR:'#ee7a2f',IR:'#1f9e8f',SIR:'#e2558d',FR:'#5a6fd8',RGB:'#e0303a',CC:'#c99512',PK:'#f2b705'};
 function face(c,o){if(o&&o.photo)return `<span class="tph">${thumb(o,'')}</span>`;const ini=(String(c.nm||'?').match(/[A-Za-zÀ-ÿ]/)||['?'])[0].toUpperCase();
   const gen=`<span class="gen" style="--rc:${RCOL[c.r]||'#4f86b8'}"><span class="gn">${esc(c.n)}</span><span class="ga"><i>${esc(ini)}</i></span><span class="gm">${esc(c.nm)}</span></span>`;
-  return c.img&&useOff()?`<span class="tph off">${gen}<img src="${esc(c.img)}/low.webp" alt="" loading="lazy" onerror="this.remove()"></span>`:gen}
+  if(!useOff())return gen;const alt=altImg(c),src=c.img?c.img+'/low.webp':alt;if(!src)return gen;
+  return `<span class="tph off">${gen}<img src="${esc(src)}" ${c.img&&alt?`data-alt="${esc(alt)}" `:''}alt="" loading="lazy" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=''}else this.remove()"></span>`}
+/* Image de secours (ancienne liste d'images du classeur 30e), quand TCGdex n'a pas encore l'image française */
+function altImg(c){const m=META.img30&&META.img30.m,u=m&&m[c.id];return typeof u==='string'&&/^https:\/\/cdn\.pokedexia\.com\//.test(u)?u:''}
 const mini=(c,o)=>`<span class="tile mini${num(o?.qty)>0?' own':''}"><span class="cf">${face(c,o)}</span></span>`;
 
 let pst='stock';
