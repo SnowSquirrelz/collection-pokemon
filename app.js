@@ -154,14 +154,17 @@ function art(type,set){const c=PAL[set]||PAL.AUT;let s='';const t=type||'';
   else s=box(24,26,64,50,12,c);
   return `<svg viewBox="0 0 120 90" aria-hidden="true"><ellipse cx="60" cy="84" rx="44" ry="4" fill="#000" opacity=".12"/>${s}</svg>`}
 function cardArt(set){const c=PAL[set]||PAL.AUT;return `<svg viewBox="0 0 120 90" aria-hidden="true"><ellipse cx="60" cy="84" rx="26" ry="3" fill="#000" opacity=".12"/><rect x="40" y="8" width="40" height="74" rx="4" fill="${c[1]}"/><rect x="44" y="12" width="32" height="66" rx="2" fill="${c[0]}"/><rect x="47" y="18" width="26" height="22" rx="1" fill="${c[2]}"/><rect x="47" y="46" width="26" height="3" fill="${c[2]}" opacity=".7"/><rect x="47" y="53" width="20" height="3" fill="${c[2]}" opacity=".5"/></svg>`}
-const thumb=(o,fallback)=>o&&typeof o.img==='string'&&/^https:\/\/assets\.tcgdex\.net\//.test(o.img)?`<img src="${esc(o.img)}/low.webp" alt="" loading="lazy">`:fallback;
+const thumb=(o,fallback)=>o&&o.name&&PIMG[o.name]?`<img class="prod" src="${esc(PIMG[o.name])}" alt="" loading="lazy">`:o&&typeof o.img==='string'&&/^https:\/\/assets\.tcgdex\.net\//.test(o.img)?`<img src="${esc(o.img)}/low.webp" alt="" loading="lazy">`:fallback;
+/* Images de secours des cartes (autres sources quand TCGdex n'a pas l'image française) et images des produits scellés */
+let IMG={},PIMG={};const okImg=u=>typeof u==='string'&&/^https:\/\/(assets\.tcgdex\.net|images\.pokemontcg\.io|www\.pokepedia\.fr|cdn\.pokedexia\.com)\//.test(u);
+for(const[f,set]of[['img-map.json',j=>{IMG=j}],['products.json',j=>{PIMG=j}]])fetch(f).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const o={};for(const k in j)if(okImg(j[k]))o[k]=j[k];set(o);render()}).catch(()=>{});
 let offImg=null;const useOff=()=>{if(offImg===null)offImg=lsGet('pk_off')!=='0';return offImg};
 /* Face d'une carte : ta photo, sinon une carte dessinée à la couleur de sa rareté (initiale du nom au centre) */
 const HOLO=new Set(['R','DR','IR','SIR','FR','RGB','CC','PK']);
 const RCOL={C:'#9aa3b2',R:'#2a75bb',DR:'#ee7a2f',IR:'#1f9e8f',SIR:'#e2558d',FR:'#5a6fd8',RGB:'#e0303a',CC:'#c99512',PK:'#f2b705'};
 function face(c,o){const ini=(String(c.nm||'?').match(/[A-Za-zÀ-ÿ]/)||['?'])[0].toUpperCase();
   const gen=`<span class="gen" style="--rc:${RCOL[c.r]||'#4f86b8'}"><span class="gn">${esc(c.n)}</span><span class="ga"><i>${esc(ini)}</i></span><span class="gm">${esc(c.nm)}</span></span>`;
-  if(!useOff())return gen;const alt=altImg(c),src=c.img?c.img+'/low.webp':alt;if(!src)return gen;
+  if(!useOff())return gen;const alt=(c.tcg&&IMG[c.tcg])||altImg(c),src=c.img?c.img+'/low.webp':alt;if(!src)return gen;
   return `<span class="tph off">${gen}<img src="${esc(src)}" ${c.img&&alt?`data-alt="${esc(alt)}" `:''}alt="" loading="lazy" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=''}else this.remove()"></span>`}
 /* Image de secours (ancienne liste d'images du classeur 30e), quand TCGdex n'a pas encore l'image française */
 function altImg(c){const m=META.img30&&META.img30.m,u=m&&m[c.id];return typeof u==='string'&&/^https:\/\/cdn\.pokedexia\.com\//.test(u)?u:''}
