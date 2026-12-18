@@ -88,6 +88,11 @@ const FANC={bilan:['#ffcb05','#e0303a','#1a9384','#e0691f','#7a63c9'],classeur:[
 const HC={bilan:'#2a75bb',scelle:'#e0691f',classeur:'#e0303a',doubles:'#7a63c9',souhaits:'#d9437f',stats:'#1a9384',unite:'#b88a00',vitrine:'#5b4bb5'};
 const fan=k=>{const c=FANC[k]||FANC.bilan,m=(c.length-1)/2;return `<div class="fan" aria-hidden="true">${c.map((x,i)=>`<i style="background:${x};--r:${(i-m)*11}deg;--x:${(i-m)*26}px;--n:${i}"></i>`).join('')}</div>`};
 function hero(t){let h1='',big='',p='',cta='',pic=fan(tab);
+  if(tab==='bilan'){const pts=hist().map(h=>({x:h.d,y:num(h.value)})),r=refSnap(),dv=r?t.value-num(r.value):0;
+    return `<section class="phero port"><div class="tin"><div class="pf-top"><span class="pf-l">🇫🇷 Collection totale</span>${r?`<span class="pf-d ${cls(dv)}">${sgn(dv)} · depuis le ${esc(fmtD(r.d))}</span>`:''}</div>
+     ${cnt('h-v',t.value).replace('<b ','<b class="bigv" ')}<div class="pf-sub">Investi ${eur(t.invest)} · bilan <b class="${cls(t.net)}">${sgn(t.net)}</b> · ${t.owned} cartes · ${eur(t.valSealed)} de scellé</div>
+     ${pts.length>=2?`<div class="pf-chart">${lineChart(pts,110)}</div>`:''}
+     <label class="pf-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="hq" type="search" placeholder="Rechercher « Pikachu »" autocomplete="off" aria-label="Rechercher une carte"></label></div></section>`}
   if(tab==='bilan'){h1='Ta collection vaut aujourd\'hui';big=cnt('h-v',t.value);p=`Tu as investi <b>${eur(t.invest)}</b> et ton bilan est de <b>${sgn(t.net)}</b>, ventes comprises. Tu as ${t.owned} cartes dans tes classeurs et ${eur(t.valSealed)} de scellé en stock.`;cta='<button data-go="classeur">Ouvrir mes classeurs</button><button class="ghost" data-act="pdf">Compte rendu PDF</button>'}
   else if(tab==='scelle'){const st=Object.values(P).filter(p=>num(p.qty)>0).sort((a,b)=>num(b.ebay)*num(b.qty)-num(a.ebay)*num(a.qty)).slice(0,3),n=Object.values(P).reduce((a,p)=>a+num(p.qty),0);h1='Ton scellé vaut';big=cnt('h-s',t.valSealed);p=`${n} produit${n>1?'s':''} encore scellé${n>1?'s':''}. Tu as mis ${eur(t.lostOpen)} dans les ouvertures.`;pic=st.length?`<div class="packs" aria-hidden="true">${st.map(x=>x.photo?'':art(x.type,x.set)).join('')}</div>`:pic}
   else if(tab==='classeur'){const h=SET.filter(c=>num(C[c.id]?.qty)>0).length;h1='Ton classeur 30e Anniversaire';big=`<b>${h}<span style="font-size:.45em;opacity:.8"> / ${SET.length}</span></b>`;p=`cartes possédées, pour une valeur de ${eur(t.val30)}. Touche une pochette pour la remplir.`}
@@ -149,12 +154,12 @@ function art(type,set){const c=PAL[set]||PAL.AUT;let s='';const t=type||'';
   else s=box(24,26,64,50,12,c);
   return `<svg viewBox="0 0 120 90" aria-hidden="true"><ellipse cx="60" cy="84" rx="44" ry="4" fill="#000" opacity=".12"/>${s}</svg>`}
 function cardArt(set){const c=PAL[set]||PAL.AUT;return `<svg viewBox="0 0 120 90" aria-hidden="true"><ellipse cx="60" cy="84" rx="26" ry="3" fill="#000" opacity=".12"/><rect x="40" y="8" width="40" height="74" rx="4" fill="${c[1]}"/><rect x="44" y="12" width="32" height="66" rx="2" fill="${c[0]}"/><rect x="47" y="18" width="26" height="22" rx="1" fill="${c[2]}"/><rect x="47" y="46" width="26" height="3" fill="${c[2]}" opacity=".7"/><rect x="47" y="53" width="20" height="3" fill="${c[2]}" opacity=".5"/></svg>`}
-const thumb=(o,fallback)=>o&&o.photo?`<img src="${PhotoStore.url(o.photo)||PhotoStore.blank}" data-ph="${esc(o.photo)}" alt="">`:fallback;
+const thumb=(o,fallback)=>o&&typeof o.img==='string'&&/^https:\/\/assets\.tcgdex\.net\//.test(o.img)?`<img src="${esc(o.img)}/low.webp" alt="" loading="lazy">`:fallback;
 let offImg=null;const useOff=()=>{if(offImg===null)offImg=lsGet('pk_off')!=='0';return offImg};
 /* Face d'une carte : ta photo, sinon une carte dessinée à la couleur de sa rareté (initiale du nom au centre) */
 const HOLO=new Set(['R','DR','IR','SIR','FR','RGB','CC','PK']);
 const RCOL={C:'#9aa3b2',R:'#2a75bb',DR:'#ee7a2f',IR:'#1f9e8f',SIR:'#e2558d',FR:'#5a6fd8',RGB:'#e0303a',CC:'#c99512',PK:'#f2b705'};
-function face(c,o){if(o&&o.photo)return `<span class="tph">${thumb(o,'')}</span>`;const ini=(String(c.nm||'?').match(/[A-Za-zÀ-ÿ]/)||['?'])[0].toUpperCase();
+function face(c,o){const ini=(String(c.nm||'?').match(/[A-Za-zÀ-ÿ]/)||['?'])[0].toUpperCase();
   const gen=`<span class="gen" style="--rc:${RCOL[c.r]||'#4f86b8'}"><span class="gn">${esc(c.n)}</span><span class="ga"><i>${esc(ini)}</i></span><span class="gm">${esc(c.nm)}</span></span>`;
   if(!useOff())return gen;const alt=altImg(c),src=c.img?c.img+'/low.webp':alt;if(!src)return gen;
   return `<span class="tph off">${gen}<img src="${esc(src)}" ${c.img&&alt?`data-alt="${esc(alt)}" `:''}alt="" loading="lazy" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=''}else this.remove()"></span>`}
@@ -169,7 +174,7 @@ function pcard(id,p,mode){const qy=num(p.qty),op=num(p.opened),tr=num(p.traded),
    <div class="pb"><div class="pn">${esc(p.name)}</div><div class="pm">${esc(p.type||'')} · ${p.from?'coût':'acheté'} ${eur(pr)}</div>
    ${mode==='stock'?`<div class="pv"><b>${eb?eur(eb):'—'}</b>${pl!=null?`<span class="${cls(pl)}">${sgn(pl)}</span>`:''}</div><div class="pm">${priceTag(p)}</div>${p.from?`<div class="pm">Reçu contre ${esc(p.from)}</div>`:''}`:mode==='open'?`<div class="pv"><b class="neg">−${eur(pr*op)}</b><span class="pm">mis dans ${op} ouverture${op>1?'s':''}</span></div>`:`<div class="pv"><b>${eur(pr*tr)}</b><span class="pm">coût transféré</span></div>${log.map(l=>`<div class="pm">${esc(/^\d{4}-\d\d-\d\d$/.test(l.d||'')?fmtD(l.d):'')} : ×${num(l.q)} contre ${esc(l.got)}</div>`).join('')}`}
    <div class="pa">${mode==='stock'&&qy>0?`<button class="btn sm alt" data-open="${esc(id)}">Ouvrir 1</button><button class="btn sm alt" data-trade="${esc(id)}">Échanger</button>`:''}<button class="btn sm" data-editp="${esc(id)}">Modifier</button></div></div></article>`}
-const photoChip=()=>`<button class="chip${photoMode?' photoon':''}" data-act="photo" aria-pressed="${photoMode}">${photoMode?'Mode photo actif : touche un élément':'Mode photo rapide'}</button>`;
+const photoChip=()=>'';
 function scelle(){const all=Object.entries(P).sort((a,b)=>(a[1].name||'').localeCompare(b[1].name||''));
   const inMode=([,p])=>pst==='stock'?num(p.qty)>0:pst==='open'?num(p.opened)>0:num(p.traded)>0;
   const nS=all.filter(([,p])=>num(p.qty)>0).reduce((a,[,p])=>a+num(p.qty),0),nO=all.reduce((a,[,p])=>a+num(p.opened),0),nT=all.reduce((a,[,p])=>a+num(p.traded),0);
@@ -192,11 +197,11 @@ function classeur(){const ql=q.trim().toLowerCase();
   ${bnd==='30C'?`<div class="tools">${['all','main','pika','sec','cc'].map(k=>`<button class="chip" data-sec="${k}" aria-pressed="${sec===k}">${k==='all'?'Toutes':SECS[k]}</button>`).join('')}</div>`:''}
   <div class="tools">${[['all','Toutes'],['have','Possédées'],['miss','Manquantes'],['wish','Souhaits']].map(([k,l])=>`<button class="chip" data-own="${k}" aria-pressed="${own===k}">${l}</button>`).join('')}
   <input class="search" id="q" type="search" placeholder="Chercher un nom ou un n°" value="${esc(q)}" aria-label="Chercher">
-  <button class="chip" id="fast" aria-pressed="${fast}">Saisie rapide : un appui = +1</button>${photoChip()}<button class="btn sm" data-act="scan">Scanner des cartes</button><button class="chip" data-act="session">Séance photo</button></div>
+  <button class="chip" id="fast" aria-pressed="${fast}">Saisie rapide : un appui = +1</button>${photoChip()}<button class="btn sm" data-act="scan">Scanner des cartes</button></div>
   <p class="note"><b>${have}/${list.length} possédées · ${shown.length} affichée${shown.length>1?'s':''} · valeur ${eur(val)}</b> · ${photoMode?'mode photo : touche une carte pour lui donner ta photo':fast?'saisie rapide active : chaque appui ajoute un exemplaire':'touche une carte pour la quantité, le prix, la liste de souhaits et son historique'} · prix en rouge s'il date de plus de 7 jours</p>
   ${list.length?(f.length?`<div class="binder stg">${leaves.map((l,i)=>`<section class="leaf"><div class="tiles">${l.map(c=>tile(c,st)).join('')}</div><span class="pgno">Page ${i+1}</span></section>`).join('')}</div>`:'<div class="empty">Aucune carte ne correspond.</div>'):'<div class="empty">Cette extension n\'a pas encore de liste de cartes. Touche « Modifier la liste » ou demande à Claude de la remplir.</div>'}`}
 function tile(c,st){const o=st[c.id],qy=num(o?.qty),holo=qy>0&&HOLO.has(c.r);
-  return `<button class="tile${qy?' own':''}" data-card="${esc(c.id)}" aria-label="${esc(c.nm+' '+c.n+(qy?', '+qy+' exemplaire'+(qy>1?'s':''):', manquante'))}"><span class="cf">${face(c,o)}${holo?'<span class="shine"></span>':''}</span>${o?.wish&&!qy?'<span class="wh" title="Dans tes souhaits">♥</span>':''}${qy>1?`<span class="x">×${qy}</span>`:''}
+  return `<button class="tile${qy?' own':''}" data-card="${esc(c.id)}" aria-label="${esc(c.nm+' '+c.n+(qy?', '+qy+' exemplaire'+(qy>1?'s':''):', manquante'))}"><span class="cf">${face(c,o)}${holo?'<span class="shine"></span>':''}${qy&&num(o?.ebay)?`<span class="pz">${/eBay/.test(o.src||'')?'🇫🇷 ':''}${eur(num(o.ebay))}</span>`:''}</span>${o?.wish&&!qy?'<span class="wh" title="Dans tes souhaits">♥</span>':''}${qy>1?`<span class="x">×${qy}</span>`:''}
    <span class="cap"><span class="nm">${esc(c.nm)}</span><span class="rt">${esc(RL[c.r]||c.r)}</span>${num(o?.ebay)?`<span class="pr${age(o.ebayDate)>7?' old':''}">${eur(num(o.ebay))}</span>`:''}</span></button>`}
 
 function dupRows(){const r=[];
@@ -516,8 +521,8 @@ const priceOut=(el,o)=>{const eb=num(read(el,'ebay')),ch=eb!==num(o.ebay);return
 /* ---------- Photos perso (stockées avec l'appli, réduites avant envoi) ---------- */
 let assetsP=null;const getAssets=()=>assetsP||(assetsP=(window.claude&&claude.use?claude.use('assets'):Promise.resolve(null)).catch(()=>null));
 function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const m=900,k=Math.min(1,m/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(b=>b?res(b):rej(new Error('image')),'image/jpeg',.85)};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('image'))};img.src=u})}
-const photoField=(o,fb)=>`<div class="full ph"><div class="phv">${thumb(o,fb)}</div><div class="phc"><label class="btn sm alt phb">${o.photo?'Changer la photo':'Ajouter ma photo'}<input type="file" accept="image/*" name="photo" hidden></label>${o.photo?'<button type="button" class="btn sm alt" data-nophoto>Retirer</button>':''}<span class="note" data-phs></span></div></div>`;
-function bindPhoto(el,o,fb,card){const inp=el.querySelector('[name=photo]'),st=el.querySelector('[data-phs]'),v=el.querySelector('.phv');
+const photoField=(o,fb)=>'';
+function bindPhoto(el,o,fb,card){return;const inp=el.querySelector('[name=photo]'),st=el.querySelector('[data-phs]'),v=el.querySelector('.phv');
   inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;const a=await getAssets();if(!a){st.textContent='Photos indisponibles ici.';return}
     try{const b=card?await cropFlow(f):await shrink(f);if(!b){inp.value='';return}st.textContent='Envoi…';const r=await a.upload(b);o.photo=r.id;v.innerHTML=thumb(o,fb);st.textContent='Photo ajoutée. Pense à enregistrer.'}catch(e){st.textContent='Envoi impossible.'}};
   const rm=el.querySelector('[data-nophoto]');if(rm)rm.onclick=()=>{o.photo='';v.innerHTML=fb;st.textContent='Photo retirée. Pense à enregistrer.'}}
@@ -585,10 +590,10 @@ function editS(id){const s=id?{...S[id]}:{qty:1};
    const d=el.querySelector('[data-del]');if(d)d.onclick=()=>{if(d.dataset.sure){setS(id,null);close()}else{d.dataset.sure=1;d.textContent='Confirmer la suppression'}}})}
 
 function editC(id){const b=cardInfo(id);if(!b)return;const c={qty:0,...getCard(id)};
-  sheet(`<div class="cgrid"><div class="cleft"><div class="bigface"><span class="tile${num(c.qty)?' own':''}"><span class="cf">${face(b,c)}${num(c.qty)&&HOLO.has(b.r)?'<span class="shine"></span>':''}</span></span></div>
+  sheet(`<div class="cgrid"><div class="cleft"><div class="bigface glow"><span class="tile${num(c.qty)?' own':''}"><span class="cf">${face(b,c)}${num(c.qty)&&HOLO.has(b.r)?'<span class="shine"></span>':''}</span></span></div>
    <div class="step"><button data-m aria-label="Retirer un exemplaire">−</button><b id="qv">${num(c.qty)}</b><button data-p aria-label="Ajouter un exemplaire">+</button><span class="note">exemplaire(s)</span></div></div>
   <div class="cright"><h3>${esc(b.nm)}</h3><p class="note">${esc(b.n)} · ${esc(b.rl||'')} · ${esc(b.set)}</p>
-  <div class="cval"><span>Valeur</span><b>${num(c.ebay)?eur(num(c.ebay)):'—'}</b>${priceTag(c)}</div>
+  <div class="cval"><b>${num(c.ebay)?eur(num(c.ebay)):'—'}</b>${/eBay/.test(c.src||'')?'<span>🇫🇷 cote française</span>':''}</div><div class="mkt"><b>Prix du marché</b>${c.src?`<div class="mrow"><span>${esc(c.src)}</span><span>${num(c.ebay)?eur(num(c.ebay)):'—'}</span></div>`:''}${num(c.cm)?`<div class="mrow"><span>Cardmarket toutes langues (moy. 7 j)</span><span>${eur(num(c.cm))}</span></div>`:''}<div class="mrow"><span>Relevé</span><span>${c.ebayDate?esc(fmtD(c.ebayDate)):'—'}</span></div></div>
   ${histBlock('c',id)}
   <div class="form"><label class="full chk"><input type="checkbox" name="wish"${c.wish?' checked':''}> ♥ Dans ma liste de souhaits</label>${priceFields(c)}${photoField(c,cardArt('30C'))}<label class="full">Statut des doubles<select name="dup">${Object.entries(STAT).map(([k,l])=>`<option value="${k}"${(c.dup||'')===k?' selected':''}>${l}</option>`).join('')}</select></label></div>
   <p class="note"><a class="lk" href="${ebayUrl('pokemon '+b.nm.replace(/ \(.*\)/,'')+' '+b.n+' '+b.set)}" target="_blank" rel="noopener">Voir les ventes terminées sur eBay.fr</a></p>
@@ -685,8 +690,8 @@ function openScan(){if(scanAuto===null){scanAuto=lsGet('pk_sauto')!=='0';scanPho
     <div class="lv-top"><button class="sc-x" data-x aria-label="Fermer le scanner">×</button><span class="lv-cnt"></span><button class="lv-ic" data-torch hidden>Lampe</button></div>
     <button class="lv-shot" data-shot aria-label="Prendre la carte maintenant"></button></div>
    <div class="lv-panel"><div class="lv-res"></div>
-    <div class="tools lv-opts"><button class="chip" data-auto aria-pressed="${scanAuto}">Ajout automatique</button><button class="chip" data-mode="add" aria-pressed="${scanMode==='add'}">+1 exemplaire</button><button class="chip" data-mode="photo" aria-pressed="${scanMode==='photo'}">Photo seulement</button>
-     <label class="lv-sel">Photo gardée<select data-keep><option value="none"${scanPhoto==='none'?' selected':''}>si la carte n'en a pas</option><option value="all"${scanPhoto==='all'?' selected':''}>toujours</option><option value="never"${scanPhoto==='never'?' selected':''}>jamais</option></select></label>
+    <div class="tools lv-opts"><button class="chip" data-auto aria-pressed="${scanAuto}">Ajout automatique</button><button class="chip" data-mode="add" aria-pressed="${scanMode==='add'}">+1 exemplaire</button>
+     
      <label class="lv-sel">Classeur<select data-bnd2><option value="all">Tous</option>${binderOptions(scanBnd)}</select></label>
      <label class="btn sm alt">Photos de la galerie<input type="file" accept="image/*" multiple hidden data-in></label></div></div>`;
   document.body.appendChild(bg);
@@ -745,7 +750,7 @@ function openScan(){if(scanAuto===null){scanAuto=lsGet('pk_sauto')!=='0';scanPho
      ${added.length>1?`<div class="sc-recent">${added.slice(1,9).map(y=>`<figure><img src="${y.url}" alt=""><figcaption>${esc(y.label)}</figcaption></figure>`).join('')}</div>`:''}`};
   async function commit(auto){const c=cur;if(!c||!c.pick||c.saving)return;c.saving=true;
     const prev=getCard(c.pick),inf=cardInfo(c.pick),n={qty:0,...(prev||{})};
-    const keep=scanMode==='photo'||scanPhoto==='all'||(scanPhoto==='none'&&!(prev&&prev.photo));
+    const keep=false;
     if(scanMode==='add')n.qty=num(n.qty)+1;
     if(keep){try{n.photo=await PhotoStore.put(await toBlob(c.cv,.82))}catch(e){toast('Photo non enregistrée')}}
     setCard(c.pick,n);sfx('pop');
@@ -795,12 +800,12 @@ async function updatePrices(force){if(pricing||!db)return;pricing=true;const st=
   const list=allCards().filter(({info,o})=>info&&info.tcg&&o&&(num(o.qty)>0||o.wish)&&!manualLock(o)&&(force||o.ebayDate!==today())).map(x=>({k:'c',id:x.id,tcg:x.info.tcg,r:x.info.r}))
     .concat(Object.entries(S).filter(([,s])=>s&&s.tcg&&num(s.qty)>0&&!manualLock(s)&&(force||s.ebayDate!==today())).map(([id,s])=>({k:'s',id,tcg:s.tcg,r:''})));
   let done=0,ok=0,none=0,err=0,fr=0;const q=list.slice();
-  const put=(x,c)=>{const v=Math.round(c.v*100)/100,o=x.k==='c'?(getCard(x.id)||{qty:0}):S[x.id];if(!o)return;const n={...o,ebay:v,ebayDate:c.d,src:c.src};x.k==='c'?setCard(x.id,n):setS(x.id,n)};
+  const put=(x,c,j)=>{const v=Math.round(c.v*100)/100,o=x.k==='c'?(getCard(x.id)||{qty:0}):S[x.id];if(!o)return;const n={...o,ebay:v,ebayDate:c.d,src:c.src};if(j&&x.k==='s'&&typeof j.image==='string')n.img=j.image;if(j&&j.pricing&&j.pricing.cardmarket){const m=cmPrice(j.pricing.cardmarket);if(m)n.cm=Math.round(m*100)/100}x.k==='c'?setCard(x.id,n):setS(x.id,n)};
   const work=async()=>{while(q.length){const x=q.shift();
     const frc=pjFresh()&&PJ.cards&&PJ.cards[x.tcg];
     if(frc&&num(frc.p)){put(x,cardPrice(x.tcg,x.r,null));ok++;fr++;done++;continue}
     try{const r=await fetch(TCG+'cards/'+encodeURIComponent(x.tcg));if(!r.ok)throw new Error(r.status);const j=await r.json(),c=cardPrice(x.tcg,x.r,j&&j.pricing&&j.pricing.cardmarket);
-      if(c){put(x,c);ok++}else none++}
+      if(c){put(x,c,j);ok++}else none++}
     catch(e){err++}done++;if(st&&list.length)st.textContent=`Mise à jour des prix des cartes… ${done}/${list.length}`}};
   await Promise.all([work(),work(),work(),work()]);
   const sealed=sealedPrices();
@@ -865,6 +870,7 @@ main.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)retur
   else if(d.open){const p=P[d.open];if(p&&num(p.qty)>0){setP(d.open,{...p,qty:num(p.qty)-1,opened:num(p.opened)+1});render();ripOpen(p,d.open)}}
   else if(d.card){if(fast){const c={qty:0,...getCard(d.card)};setCard(d.card,{...c,qty:num(c.qty)+1});render();const n=main.querySelector(`[data-card="${d.card}"]`);if(n){n.classList.add('flash');n.focus()}}else editC(d.card)}});
 main.addEventListener('change',e=>{const s=e.target.closest('[data-stat]');if(!s)return;const[k,id]=s.dataset.stat.split(':');if(k==='c')setCard(id,{...getCard(id),dup:s.value});else setS(id,{...S[id],dup:s.value});toast('Statut mis à jour')});
+main.addEventListener('keydown',e=>{if(e.target.id==='hq'&&e.key==='Enter'){e.preventDefault();const v=e.target.value.trim();if(!v)return;tab='classeur';sec='all';own='all';q=v;bnd='30C';anim=true;try{history.replaceState(null,'','#classeur')}catch(x){}render();window.scrollTo({top:0})}});
 main.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;const pos=e.target.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)}});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const sc=[...document.querySelectorAll('.scan')].pop();if(sc){if(sc._close)sc._close();else{sc.remove();render()}return}const r=document.querySelector('.rip');if(r){r.remove();return}const s=document.querySelector('.sheetbg');if(s){s.remove();render()}});
 
@@ -886,6 +892,7 @@ if(lsGet('pk_fs')==='1')document.addEventListener('click',()=>enterFS(),{capture
 let snd=lsGet('pk_snd')==='1',AC=null;
 const SFX={pop:[[660,.12,0,'triangle',.12]],rip:[[160,.3,0,'sawtooth',.04],[520,.16,.8,'triangle',.12],[784,.2,.9,'sine',.12],[1046,.4,1,'sine',.12]],badge:[[523,.14,0],[659,.14,.11],[784,.14,.22],[1046,.45,.33]]};
 function sfx(k){if(!snd||RM)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t0=AC.currentTime;(SFX[k]||[]).forEach(([f,d,st,ty,vol])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,t0+st);g.gain.setValueAtTime(0.0001,t0+st);g.gain.exponentialRampToValueAtTime(vol||.12,t0+st+.015);g.gain.exponentialRampToValueAtTime(.0001,t0+st+d);o.connect(g).connect(AC.destination);o.start(t0+st);o.stop(t0+st+d+.05)})}catch(e){}}
+const fab=$('#fab');fab&&fab.addEventListener('click',()=>openScan());
 const bakBtn=$('#bak'),offBtn=$('#offi');bakBtn&&bakBtn.addEventListener('click',backupSheet);
 const syncOff=()=>{if(offBtn)offBtn.textContent='Images : '+(useOff()?'officielles':'dessinées')};offBtn&&offBtn.addEventListener('click',()=>{offImg=!useOff();lsSet('pk_off',offImg?'1':'0');syncOff();render()});syncOff();
 const sndBtn=$('#snd'),thBtn=$('#theme'),viewerTheme=root.getAttribute('data-theme');let th=lsGet('pk_theme')||'dark';

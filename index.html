@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Collection Pokémon</title>
-<meta name="theme-color" content="#0f0f10"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Collection">
+<meta name="theme-color" content="#070b18"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Collection">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: joyeux et moderne, comme un site de fans soigné : beaucoup de blanc, de l'air, des couleurs franches
    IDEA: une vitrine de collectionneur : chaque partie a sa couleur, les cartes sont posées sur des fonds clairs arrondis
@@ -197,11 +197,12 @@ body.show .pill{visibility:hidden}
 <header class="top"><div class="tin">
  <a class="logo" href="#bilan"><b>Ma collection</b><span>Pokémon · cartes en français</span></a>
  <nav id="tabs" aria-label="Pages">
-  <button data-t="bilan">Accueil</button><button data-t="scelle">Scellé</button><button data-t="classeur">Classeurs</button><button data-t="doubles">Doublons</button><button data-t="souhaits">Souhaits</button><button data-t="stats">Stats</button><button data-t="unite">Cartes à l'unité</button><button data-t="vitrine">Vitrine</button>
+  <button data-t="bilan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Accueil</span></button><button data-t="scelle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg><span>Scellé</span></button><button data-t="classeur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 3v18M12 8h5M12 12h5"/></svg><span>Classeurs</span></button><button data-t="doubles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="12" height="14" rx="2"/><path d="M5 17V5a2 2 0 0 1 2-2h9"/></svg><span>Doublons</span></button><button data-t="souhaits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Souhaits</span></button><button data-t="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Stats</span></button><button data-t="unite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="10" r="3"/></svg><span>À l'unité</span></button><button data-t="vitrine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span>Vitrine</span></button>
  </nav>
  <div class="pill"><span>Valeur actuelle</span><b id="sv">—</b><i id="sn"></i></div>
 </div></header>
 <main id="main"></main>
+<button id="fab" class="fab" type="button" aria-label="Scanner des cartes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><rect x="8.5" y="7" width="7" height="10" rx="1"/></svg></button>
 <footer class="foot"><div class="tin"><div id="status">Chargement de ta collection…</div><p>Cartes : cote du marché français (ventes conclues sur eBay.fr, relevées chaque semaine par Claude), suivie chaque jour via Cardmarket (TCGdex) ; images officielles TCGdex. Scellé : prix de revente estimé chaque semaine d'après les ventes FR sur eBay et Vinted. Appli personnelle non officielle ; Pokémon et les illustrations des cartes appartiennent à leurs auteurs.</p><div class="fbtns"><button id="bak" class="fsbtn" type="button">Sauvegarde et compte</button><button id="offi" class="fsbtn" type="button">Images : officielles</button><button id="snd" class="fsbtn" type="button" aria-pressed="false">Sons : coupés</button><button id="theme" class="fsbtn" type="button">Thème : automatique</button><button id="fs" class="fsbtn" type="button" aria-pressed="false">Plein écran</button></div></div></footer>
 <input type="file" id="pf" accept="image/*" hidden>
 
@@ -368,149 +369,153 @@ textarea{border:1px solid var(--line);background:var(--paper);border-radius:10px
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:640px){.form{grid-template-columns:1fr}.item{grid-template-columns:1fr}.item .acts{justify-content:flex-start}.search{max-width:none}.tiles{gap:8px}.leaf{padding:10px 10px 26px}.pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}}
 </style><style>
-/* ============ Thème « classeur » ============
-   VOICE: sobre, matériel, comme un vrai classeur de collection posé sur le bureau
-   IDEA: l'interface s'efface ; les cartes, dans leurs pochettes, sont le seul sujet
-   COLOUR: noir mat de couverture, pages gris anthracite, pochettes légèrement brillantes, un seul accent jaune pour les valeurs
-   TYPE: Barlow pour le texte, Barlow Condensed pour les titres et les chiffres
-   LAYOUT: barre fine en haut, pas de bannière ; listes à filets ; classeur ouvert sur deux pages sur tablette */
+/* ============ Thème « portefeuille » (inspiré des applis de collection type PokéItem) ============
+   VOICE: appli de collectionneur moderne, nette, sombre, centrée sur les cartes et leur valeur
+   COLOUR: bleu nuit profond, panneaux légèrement plus clairs, accent pervenche pour les actions, or pour les prix, vert/rouge pour les variations
+   TYPE: Plus Jakarta Sans
+   LAYOUT: en-tête portefeuille (valeur, courbe, recherche), grilles de cartes avec prix posé dessus, barre d'onglets en bas sur téléphone */
 :root{
- --bg:light-dark(#e7e4de,#0f0f10);--paper:light-dark(#f4f2ee,#18181a);--panel:light-dark(#dcd8d1,#222225);--line:light-dark(#c9c4bb,#2c2c30);
- --ink:light-dark(#1d1c1a,#ece9e3);--mute:light-dark(#6b675f,#8f8c86);
- --em:#e8b923;--emk:light-dark(#8a6500,#f0c94a);--blue:#e8b923;--yel:#e8b923;--gold:#e8b923;--goldk:light-dark(#7a5a00,#e8c25a);--goldbg:light-dark(#efe4c4,#2a2414);
- --red:light-dark(#b3261e,#ff7a6e);--pos:light-dark(#1f7a45,#6fd39b);--sleeve:light-dark(#d4d0c8,#1d1d20);
- --page:light-dark(#2b2b2e,#1a1a1c);--pocket:light-dark(#36363a,#222225);
- --ff:"Barlow",system-ui,sans-serif;--fc:"Barlow Condensed","Barlow",system-ui,sans-serif}
+ --bg:light-dark(#eef1f8,#070b18);--paper:light-dark(#ffffff,#0f1528);--panel:light-dark(#e6eaf4,#151d36);--line:light-dark(#d5dbea,#1e2847);
+ --ink:light-dark(#0d1326,#eef1fa);--mute:light-dark(#5a6482,#8b95b5);
+ --em:#8fa2ff;--emk:light-dark(#3d52d6,#a9b7ff);--blue:#8fa2ff;--yel:#f5c84c;--gold:#f5c84c;--goldk:light-dark(#8a6400,#f5c84c);--goldbg:light-dark(#fff3cf,#262012);
+ --red:light-dark(#d92d3a,#ff6b7a);--pos:light-dark(#11894a,#4ee08f);--sleeve:light-dark(#dfe4ef,#11182e);
+ --ff:"Plus Jakarta Sans",system-ui,sans-serif;--r:16px}
 :root:not([data-theme=light]){color-scheme:dark}
-body{font:16px/1.5 var(--ff);background:var(--bg);
- background-image:radial-gradient(light-dark(rgba(0,0,0,.035),rgba(255,255,255,.025)) 1px,transparent 1px);background-size:4px 4px}
-h1,h2,h3,.big{font-family:var(--fc);letter-spacing:0;font-weight:600}
-h2{font-size:clamp(24px,2.4vw,30px);margin:34px 0 12px}
+body{font:16px/1.5 var(--ff);background:var(--bg)}
+h1,h2,h3,.big{font-family:var(--ff);font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(20px,2.2vw,24px);margin:30px 0 12px}
 :focus-visible{outline:2px solid var(--em)}
 
-/* Barre du haut : fine, sans pastille */
-.top{background:color-mix(in srgb,var(--bg) 88%,transparent);border-bottom:1px solid var(--line)}
-.top .tin{min-height:56px;gap:14px}
-.logo b{font:600 22px/1 var(--fc)}.logo span{font-size:12px}
-#tabs{justify-content:flex-start}
-#tabs button{font:500 16px var(--fc);letter-spacing:.01em;color:var(--mute);padding:8px 10px;min-height:44px;border-radius:0}
-#tabs button:hover{background:none;color:var(--ink)}
-#tabs button[aria-current=page]{color:var(--ink)}
-#tabs button::after{left:10px;right:10px;bottom:2px;height:2px;border-radius:0;background:var(--em)!important}
-.pill b{font:600 22px var(--fc);color:var(--em)}
+/* Barre du haut */
+.top{background:color-mix(in srgb,var(--bg) 86%,transparent);border-bottom:1px solid var(--line)}
+.top .tin{min-height:60px}
+.logo b{font:800 20px/1 var(--ff)}.logo span{font-size:12px}
+#tabs{justify-content:flex-start;gap:4px}
+#tabs button{display:flex;align-items:center;gap:6px;font:600 14px var(--ff);color:var(--mute);border-radius:10px;padding:8px 10px}
+#tabs button svg{width:18px;height:18px;flex:none}
+#tabs button:hover{background:var(--panel);color:var(--ink)}
+#tabs button[aria-current=page]{color:var(--ink);background:var(--panel)}
+#tabs button::after{display:none}
+.pill b{font:800 20px var(--ff);color:var(--gold)}
 
-/* Plus de bannière colorée : un en-tête de page discret */
-.phero{background:none!important;color:var(--ink);border-radius:0;border-bottom:1px solid var(--line)}
+/* En-têtes de page : sobres, sans bannière colorée */
+.phero{background:none!important;color:var(--ink);border-radius:0}
 .phero::before,.phero::after,.phero .fan,.phero .packs{display:none}
-.phero .tin{grid-template-columns:1fr;min-height:0;padding:26px 0 22px;gap:4px}
-.phero h1{font:500 17px var(--ff);color:var(--mute);opacity:1}
-.phero .bigv{font:600 clamp(44px,6vw,68px)/1 var(--fc);text-shadow:none;margin:4px 0 8px;color:var(--ink)}
-.phero p{font-size:15px;color:var(--mute);opacity:1;max-width:46em}
-.phero p b{color:var(--ink)}
-.phero .cta button{background:var(--em)!important;color:#1a1400!important;border-radius:8px;min-height:44px;font-weight:600}
-.phero .cta button.ghost{background:transparent!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--line)}
-.wrap{padding-top:22px}
+.phero .tin{grid-template-columns:1fr;min-height:0;padding:22px 0 6px;gap:4px}
+.phero h1{font:600 15px var(--ff);color:var(--mute);opacity:1}
+.phero .bigv{font:800 clamp(38px,6vw,56px)/1.05 var(--ff);text-shadow:none;margin:2px 0 6px;color:var(--ink);letter-spacing:-.02em}
+.phero p{font-size:15px;color:var(--mute);opacity:1}.phero p b{color:var(--ink)}
+.phero .cta button{background:var(--em)!important;color:#0a0f22!important;border-radius:12px;min-height:44px}
+.phero .cta button.ghost{background:var(--panel)!important;color:var(--ink)!important}
+/* Accueil : bloc portefeuille */
+.phero.port .tin{background:linear-gradient(160deg,var(--panel),var(--paper));border:1px solid var(--line);border-radius:20px;padding:18px 20px 16px;margin-top:18px;gap:2px}
+.pf-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px}
+.pf-l{color:var(--mute);font-weight:600}.pf-d{font-weight:700}
+.pf-sub{font-size:14px;color:var(--mute)}.pf-sub b{font-weight:700}
+.pf-chart .chart{margin:8px 0 4px}.pf-chart .chart text{font-size:11px}
+.pf-search{display:flex;align-items:center;gap:8px;margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 12px;color:var(--mute)}
+.pf-search svg{width:18px;height:18px;flex:none}.pf-search input{border:0;background:transparent;padding:10px 0;min-height:44px}
+.pf-search input:focus{outline:0}.pf-search:focus-within{border-color:var(--em)}
+.wrap{padding-top:18px}
 
-/* Blocs : des sections à filets, pas des cartes arrondies */
-.card{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0 10px;box-shadow:none!important}
-.card h3{font:600 20px var(--fc);margin-bottom:6px}
-.grid2{gap:0 34px}
-.row{border-bottom:1px solid var(--line)}.row:last-child{border:0}
-.bar,.gbar{height:6px;border-radius:0;background:var(--panel)}.bar i,.gbar i{border-radius:0}
-.gbar i{background:var(--em)}
-.prog div{background:transparent;border-left:2px solid var(--line);border-radius:0;padding:2px 10px}
-.prog b{font:600 22px var(--fc)}
-.badge em{width:40px;height:40px;font:600 13px var(--fc);background:transparent;border:1px dashed var(--line)}
-.badge.on em{background:var(--em);color:#1a1400;box-shadow:none}
-.months .mb{border-radius:0;background:var(--panel)}.months .mb i{border-radius:0}
-.cal{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:4px}.cal b{font:600 20px var(--fc)}
-.empty{background:transparent;border:1px dashed var(--line);border-radius:4px}
-
-/* Raccourcis de l'accueil : une liste */
-.quick{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.quick button{background:transparent;border:0;border-radius:0;border-right:1px solid var(--line);min-height:72px;padding:12px 14px}
-.quick button:last-child{border-right:0}
-.quick button:hover{transform:none;box-shadow:none;background:var(--panel)}
-.quick em{width:auto;height:auto;background:none!important;color:var(--em);font:600 24px var(--fc)}
-@media(max-width:1000px){.quick{grid-template-columns:repeat(2,minmax(0,1fr))}.quick button:nth-child(2){border-right:0}.quick button:nth-child(-n+2){border-bottom:1px solid var(--line)}}
-@media(max-width:520px){.quick{grid-template-columns:1fr}.quick button{border-right:0;border-bottom:1px solid var(--line)}}
+/* Panneaux discrets */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:none!important;padding:16px 18px}
+.card h3{font:800 17px var(--ff);margin-bottom:8px}
+.grid2{gap:12px}
+.row{border-bottom:1px solid var(--line);font-size:14px}.row:last-child{border:0}
+.bar,.gbar{height:6px;background:var(--panel)}.gbar i{background:linear-gradient(90deg,var(--em),#c7a6ff)}
+.prog div{background:var(--panel);border-radius:10px}
+.prog b{font:800 20px var(--ff)}
+.badge em{background:var(--panel);border:1px dashed var(--line)}.badge.on em{background:var(--gold);color:#1a1400;box-shadow:none}
+.cal{background:var(--panel);color:var(--ink);border-radius:10px}
+.empty{background:var(--paper);border:1px dashed var(--line);border-radius:var(--r)}
+.quick{gap:10px}
+.quick button{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);min-height:72px}
+.quick button:hover{transform:none;box-shadow:none;border-color:var(--em)}
+.quick em{width:40px;height:40px;border-radius:12px;background:var(--panel)!important;color:var(--em);font:800 18px var(--ff)}
+.quick b{font-size:15px}
 
 /* Contrôles */
-.chip{background:transparent;border:1px solid var(--line);border-radius:6px;font-weight:500;min-height:40px;padding:6px 12px}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.btn{border-radius:8px;background:var(--em);color:#1a1400;font-weight:600}
-.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.chip{background:var(--paper);border:1px solid var(--line);border-radius:999px;font-weight:600;font-size:14px;min-height:38px;padding:6px 14px}
+.chip[aria-pressed=true]{background:var(--em);color:#0a0f22;border-color:var(--em)}
+.btn{border-radius:12px;background:var(--em);color:#0a0f22;font-weight:700}
+.btn.alt{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
 .btn.warn{background:var(--red);color:#fff}
-input,select,textarea{border-radius:6px;background:var(--paper)}
-.photoon{background:var(--em)!important;border-color:var(--em)!important;color:#1a1400!important}
-.fsbtn{background:transparent;border-radius:6px}
+input,select,textarea{border-radius:12px;background:var(--paper)}
+.fsbtn{background:var(--paper);border-radius:999px}
 .foot{background:transparent}
+.item{background:var(--paper);box-shadow:none;border:1px solid var(--line);border-radius:14px}
+.item.c30,.item.oth{border-left:1px solid var(--line)}
 
-/* Listes (doublons, souhaits…) */
-.item{background:transparent;box-shadow:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0}
-.item.c30,.item.oth{border-left:0}
-.list{gap:0}
-
-/* Étagère de scellé : produits posés, sans cadre */
-.sh{font:600 24px var(--fc)}.sh::before{box-shadow:none;width:10px;height:10px}
-.sh small{background:transparent;padding:0}
-.pgrid{gap:28px 18px}
-.pc{background:transparent;box-shadow:none;border-radius:0;padding:0}
-.pc:hover{transform:none}
-.pimg,.pimg.s-DLR,.pimg.s-30C{border-radius:6px;background:var(--paper)!important}
-.pq{background:rgba(0,0,0,.7);color:#fff;border-radius:4px}
-.ptag{border-radius:4px}
-.pv b{font:600 22px var(--fc);color:var(--em)}
-.pb{padding:8px 0 0}
-
-/* ===== Le classeur : pages anthracite, 9 pochettes, ouvert sur deux pages ===== */
-.binder{grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:0;padding:10px;border-radius:10px;
- background:light-dark(#1f1f22,#0a0a0b);box-shadow:0 30px 60px -30px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.04)}
-.leaf{border-radius:4px;padding:16px 16px 30px;background:var(--page);box-shadow:inset 0 0 40px rgba(0,0,0,.45);margin:4px}
-.leaf::before{content:"";position:absolute;inset:0;border-radius:4px;pointer-events:none;
- background:repeating-linear-gradient(90deg,transparent 0 3px,rgba(255,255,255,.012) 3px 4px)}
-.leaf .pgno{color:#77746f;font:500 13px var(--fc)}
-@media(min-width:800px){.binder{grid-template-columns:repeat(2,minmax(0,1fr))}
- .leaf:nth-child(odd){margin-right:0;border-radius:4px 0 0 4px;box-shadow:inset -18px 0 24px -14px rgba(0,0,0,.9),inset 0 0 40px rgba(0,0,0,.45)}
- .leaf:nth-child(even){margin-left:0;border-radius:0 4px 4px 0;box-shadow:inset 18px 0 24px -14px rgba(0,0,0,.9),inset 0 0 40px rgba(0,0,0,.45)}}
-.tiles{gap:10px}
-/* chaque pochette : plastique légèrement brillant, ouverture en haut */
-.tile{gap:0}
-.tile .cf{border:0!important;border-radius:3px;background:var(--pocket);
- box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),inset 0 3px 0 rgba(255,255,255,.04)}
-.tile .cf::after{background:linear-gradient(135deg,rgba(255,255,255,.14),transparent 30%,transparent 70%,rgba(255,255,255,.05));z-index:2}
-.tile.own .cf{box-shadow:0 1px 0 rgba(255,255,255,.04)}
-.tile.own .tph img,.tile.own .tph.off img{position:absolute;inset:3%;width:94%;height:94%;border-radius:4.5%/3.3%;box-shadow:0 2px 6px rgba(0,0,0,.5)}
-.tile.own .gen{inset:3%;border-radius:4.5%/3.3%}
-.tile:not(.own) .tph.off img{opacity:.07;filter:grayscale(1)}
-.tile:not(.own) .gen{color:#6f6c67}.tile:not(.own) .ga{box-shadow:none}
+/* Grilles de cartes avec le prix posé dessus */
+.binder{grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
+.leaf{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:none;padding:12px 12px 28px}
+.leaf .pgno{color:var(--mute)}
+.tiles{gap:8px}
+.tile .cf{border:0!important;border-radius:6px;background:var(--panel);box-shadow:none}
+.tile.own .cf{box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
+.tile .cf::after{background:linear-gradient(160deg,rgba(255,255,255,.18),transparent 35%)}
+.tile:not(.own) .cf::after{display:none}
+.tile:not(.own) .tph.off img{opacity:.13;filter:grayscale(1)}
+.tile:not(.own) .tph.off .ga,.tile:not(.own) .tph.off .ga i{visibility:hidden}
+.tile:not(.own) .gen{color:var(--mute)}.tile:not(.own) .gn,.tile:not(.own) .gm{font-size:11px}
 .tile .cap{display:none}
-.leaf .tile .x{top:auto;bottom:6px;right:6px;background:rgba(0,0,0,.75);color:#fff;border-radius:3px;font:600 12px var(--fc);z-index:3}
-.leaf .tile .wh{z-index:3;background:rgba(0,0,0,.6);border-radius:3px}
-/* nom et prix au survol, comme une étiquette */
-.leaf .tile::after{content:attr(aria-label);position:absolute;left:0;right:0;bottom:-2px;transform:translateY(100%);font:500 11px/1.2 var(--ff);color:#8c8984;
- white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s;pointer-events:none}
-@media(hover:hover) and (pointer:fine){.leaf .tile:hover::after{opacity:1}}
-/* bandeau « plus belles cartes » et vitrine : cartes sans légende chargée */
+.pz{position:absolute;left:5%;right:5%;bottom:4%;z-index:3;text-align:center;background:rgba(7,11,24,.82);backdrop-filter:blur(4px);color:#fff;font:700 11px/1 var(--ff);
+ border-radius:7px;padding:5px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.leaf .tile .x{top:5px;right:5px;background:var(--em);color:#0a0f22;border-radius:6px;font:800 11px var(--ff);z-index:3}
+.leaf .tile .wh{z-index:3;background:rgba(7,11,24,.8);border-radius:6px}
 .strip .tile .cap,.vgrid .tile .cap{display:grid;padding-top:6px}
-.strip .tile .cf,.vgrid .tile .cf{background:transparent;box-shadow:none}
-.strip .tile.own .tph img,.vgrid .tile.own .tph img{inset:0;width:100%;height:100%}
-.mini .cf{background:var(--pocket)}
+.strip .tile .cap .pr{color:var(--gold)}
+.mini .cf{background:var(--panel)}
 
-/* Fenêtres */
-.sheetbg{background:rgba(0,0,0,.65)}
-.sheet{background:var(--paper);border-radius:14px 14px 0 0;border:1px solid var(--line)}
-@media(min-width:700px){.sheet{border-radius:14px}}
-.sheet h3{font:600 26px var(--fc)}
-.cval b{font:600 36px var(--fc);color:var(--em)}
-.rk .n{font:600 20px var(--fc);color:var(--em)}
-#toast{background:var(--ink);color:var(--bg);border-radius:8px}
-.celebr div{border-radius:12px;background:var(--paper);border:1px solid var(--line)}
-.celebr em{background:var(--em)}
-.login{background:#0f0f10}.login-box{border-radius:12px;border:1px solid var(--line);background:var(--paper)}
-.login-box b{font:600 30px var(--fc)}.login-box .btn{background:var(--em);color:#1a1400;border-radius:8px}
-.tile:not(.own) .tph.off .ga i,.tile:not(.own) .tph.off .ga{visibility:hidden}
-.tile:not(.own) .gn{font:500 12px var(--fc)}.tile:not(.own) .gm{font:500 12px var(--ff)}
+/* Étagère de scellé */
+.sh{font:800 20px var(--ff)}.sh::before{box-shadow:none;width:10px;height:10px}.sh small{background:var(--panel)}
+.pc{background:var(--paper);border:1px solid var(--line);box-shadow:none;border-radius:var(--r);padding:8px}
+.pc:hover{transform:none;border-color:var(--em)}
+.pimg,.pimg.s-DLR,.pimg.s-30C{border-radius:12px;background:var(--panel)!important}
+.pq{background:rgba(7,11,24,.82);color:#fff;border-radius:8px}
+.pv b{font:800 20px var(--ff);color:var(--gold)}
+
+/* Fiche carte : la carte en vedette, halo, prix en or */
+.sheetbg{background:rgba(3,6,15,.7);backdrop-filter:blur(3px)}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:22px 22px 0 0}
+@media(min-width:700px){.sheet{border-radius:22px}}
+.sheet h3{font:800 24px var(--ff)}
+.bigface.glow{position:relative}
+.bigface.glow::before{content:"";position:absolute;inset:-12% -18%;background:radial-gradient(closest-side,rgba(245,200,76,.38),rgba(143,162,255,.12) 60%,transparent);filter:blur(6px);z-index:0}
+.bigface.glow .tile{position:relative;z-index:1}
+.cval{align-items:center}.cval b{font:800 34px var(--ff);color:var(--gold)}.cval span{font-size:13px}
+.mkt{display:grid;gap:0;background:var(--panel);border-radius:14px;padding:10px 14px;margin:6px 0 10px}
+.mkt>b{font-size:14px;margin-bottom:4px}
+.mrow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.mrow span:last-child{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rk .n{color:var(--gold)}
+#toast{background:var(--ink);color:var(--bg);border-radius:12px}
+.celebr em{background:var(--gold)}
+.login{background:radial-gradient(circle at 50% 20%,#1a2550,#070b18 70%)}
+.login-box{background:var(--paper);border:1px solid var(--line);border-radius:20px}
+.login-box .btn{background:var(--em);color:#0a0f22;border-radius:12px}
+
+/* Bouton scanner toujours accessible */
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 22px);z-index:15;width:60px;height:60px;border-radius:20px;border:0;
+ background:var(--em);color:#0a0f22;display:grid;place-items:center;box-shadow:0 12px 30px -8px rgba(143,162,255,.7)}
+.fab svg{width:28px;height:28px}
+body.show .fab{display:none}
+
+/* Téléphone : onglets en bas, avec icônes */
+@media(max-width:760px){
+ .top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
+ .top .tin{flex-wrap:nowrap;min-height:54px}
+ #tabs{position:fixed;left:0;right:0;bottom:0;z-index:16;margin:0;padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);background:color-mix(in srgb,var(--paper) 94%,transparent);
+  backdrop-filter:blur(14px);border-top:1px solid var(--line);justify-content:space-between;gap:0}
+ #tabs button{flex:1 0 auto;flex-direction:column;gap:2px;font-size:10px;padding:4px 6px;min-height:50px;background:none!important}
+ #tabs button[aria-current=page]{color:var(--em)}
+ #tabs button svg{width:22px;height:22px}
+ .fab{bottom:calc(env(safe-area-inset-bottom) + 82px)}
+ .foot{padding-bottom:calc(env(safe-area-inset-bottom) + 80px)}
+ #toast{bottom:calc(env(safe-area-inset-bottom) + 90px)}
+ .binder{grid-template-columns:1fr}
+}
 </style>
 
 <script src="config.js"></script>
