@@ -2,9 +2,9 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // Chaque compte ne lit et n'écrit que ses propres données.
-    // Remplace TON_UID par l'UID de ton compte (Authentication > Utilisateurs).
+    // Remplace H2F04RwQe5XqCgn0slWpxvUzJTw2 par l'UID de ton compte (Authentication > Utilisateurs).
     match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid && uid == "TON_UID";
+      allow read, write: if request.auth != null && request.auth.uid == uid && uid == "H2F04RwQe5XqCgn0slWpxvUzJTw2";
     }
   }
 }
