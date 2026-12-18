@@ -48,7 +48,10 @@
       collection(col) {
         const c = base.collection(col);
         return {
-          onSnapshot(cb, err) { return c.onSnapshot({ includeMetadataChanges: true }, s => cb({ docs: s.docs.map(d => ({ id: d.id, data: () => d.data() })), metadata: { fromCache: s.metadata.fromCache } }), e => { e.code = e.code || 'erreur'; err && err(e) }) },
+          onSnapshot(cb, err) { let lastCache = null; return c.onSnapshot({ includeMetadataChanges: true }, s => {
+            /* on ignore les notifications sans changement de données (simple confirmation d'enregistrement) */
+            if (lastCache !== null && s.docChanges().length === 0 && s.metadata.fromCache === lastCache) return; lastCache = s.metadata.fromCache;
+            cb({ docs: s.docs.map(d => ({ id: d.id, data: () => d.data() })), metadata: { fromCache: s.metadata.fromCache } }) }, e => { e.code = e.code || 'erreur'; err && err(e) }) },
           get: () => c.get()
         };
       }

@@ -505,7 +505,11 @@ function editSet(id){const s=id?SETS[id]:{name:'',cards:[]};if(!s)return;const t
      const k=id||nid();const o={...s,name,cards};SETS[k]=o;save('sets/'+k,o);bnd=k;close()};
    const d=el.querySelector('[data-del]');if(d)d.onclick=()=>{if(d.dataset.sure){delete SETS[id];save('sets/'+id,null);bnd='30C';close()}else{d.dataset.sure=1;d.textContent='Confirmer (les quantités restent gardées)'}}})}
 
-function render(){buildXI();const t=totals();kpis(t);
+/* Les données reçues pendant qu'on tape ou qu'une fenêtre est ouverte attendent : un seul rafraîchissement, une demi-seconde après la dernière modification */
+let srT=0;function softRender(){clearTimeout(srT);srT=setTimeout(()=>{const a=document.activeElement;if(document.querySelector('.sheetbg,.scan,.rip,.celebr')||(a&&main.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))){softRender();return}render()},600)}
+function render(){const keepV={};main.querySelectorAll('input[id]').forEach(i=>{if(i.type!=='file')keepV[i.id]=i.value});const keepF=document.activeElement&&main.contains(document.activeElement)?document.activeElement.id:'';
+  render0();for(const k in keepV){const i=main.querySelector('#'+CSS.escape(k));if(i&&k!=='q'&&!i.value)i.value=keepV[k]}if(keepF){const i=main.querySelector('#'+CSS.escape(keepF));if(i){i.focus();try{const n=i.value.length;i.setSelectionRange(n,n)}catch(e){}}}}
+function render0(){buildXI();const t=totals();kpis(t);
   main.innerHTML=hero(t)+'<div class="wrap">'+(tab==='bilan'?bilan(t):tab==='scelle'?scelle():tab==='classeur'?classeur():tab==='doubles'?doubles():tab==='souhaits'?souhaits():tab==='stats'?stats():tab==='vitrine'?vitrine():unite())+'</div>';document.body.classList.toggle('show',tab==='vitrine');queueSnap();
   document.querySelectorAll('#tabs button').forEach(b=>b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   if(anim){anim=false;main.classList.remove('enter');void main.offsetWidth;main.classList.add('enter');main.querySelectorAll('.stg').forEach(g=>[...g.children].slice(0,24).forEach((c,i)=>c.style.setProperty('--i',i)));
@@ -963,7 +967,7 @@ render();
   const sub=(col,setter,cur)=>db.collection(col).onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]={...v}});
       const loc=cur();for(const p in dirty)if(p.startsWith(col+'/')){const id=p.slice(col.length+1);if(loc[id])m[id]=loc[id];else delete m[id]}setter(m);
       if(!snap.metadata.fromCache){loaded|=1<<COLS.indexOf(col);if(loaded===ALL){clearTimeout(timer);st.textContent=Store.mode()==='local'?'Enregistré sur cet appareil (mode local)':'Synchronisé';if(!sub.done){sub.done=1;anim=true;setTimeout(autoPrices,1200);setTimeout(()=>{merge30();fillSingleImgs()},800)}}}
-      if(!document.querySelector('.sheetbg')&&document.activeElement?.id!=='q')render()},
+      softRender()},
     err=>{clearTimeout(timer);st.textContent='Données inaccessibles ('+(err&&err.code||'erreur')+').'});
   sub('products',m=>P=m,()=>P);sub('cards30',m=>C=m,()=>C);sub('singles',m=>S=m,()=>S);sub('setcards',m=>X=m,()=>X);sub('sets',m=>SETS=m,()=>SETS);sub('meta',m=>META=m,()=>META);sub('history',m=>H=m,()=>H);sub('sales',m=>SA=m,()=>SA);
   try{dl=await window.claude?.use('downloads')}catch(e){dl=null}})();
