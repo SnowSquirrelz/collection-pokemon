@@ -885,7 +885,7 @@ const SFX={pop:[[660,.12,0,'triangle',.12]],rip:[[160,.3,0,'sawtooth',.04],[520,
 function sfx(k){if(!snd||RM)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t0=AC.currentTime;(SFX[k]||[]).forEach(([f,d,st,ty,vol])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,t0+st);g.gain.setValueAtTime(0.0001,t0+st);g.gain.exponentialRampToValueAtTime(vol||.12,t0+st+.015);g.gain.exponentialRampToValueAtTime(.0001,t0+st+d);o.connect(g).connect(AC.destination);o.start(t0+st);o.stop(t0+st+d+.05)})}catch(e){}}
 const bakBtn=$('#bak'),offBtn=$('#offi');bakBtn&&bakBtn.addEventListener('click',backupSheet);
 const syncOff=()=>{if(offBtn)offBtn.textContent='Images : '+(useOff()?'officielles':'dessinées')};offBtn&&offBtn.addEventListener('click',()=>{offImg=!useOff();lsSet('pk_off',offImg?'1':'0');syncOff();render()});syncOff();
-const sndBtn=$('#snd'),thBtn=$('#theme'),viewerTheme=root.getAttribute('data-theme');let th=lsGet('pk_theme')||'auto';
+const sndBtn=$('#snd'),thBtn=$('#theme'),viewerTheme=root.getAttribute('data-theme');let th=lsGet('pk_theme')||'dark';
 const syncSnd=()=>{sndBtn.textContent=snd?'Sons : activés':'Sons : coupés';sndBtn.setAttribute('aria-pressed',snd)};
 const applyTh=()=>{if(th==='auto'){viewerTheme?root.setAttribute('data-theme',viewerTheme):root.removeAttribute('data-theme')}else root.setAttribute('data-theme',th);thBtn.textContent='Thème : '+({auto:'automatique',light:'clair',dark:'sombre'})[th]};
 sndBtn.addEventListener('click',()=>{snd=!snd;lsSet('pk_snd',snd?'1':'0');syncSnd();sfx('pop')});
