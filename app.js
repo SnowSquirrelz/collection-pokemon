@@ -154,7 +154,7 @@ function art(type,set){const c=PAL[set]||PAL.AUT;let s='';const t=type||'';
   else s=box(24,26,64,50,12,c);
   return `<svg viewBox="0 0 120 90" aria-hidden="true"><ellipse cx="60" cy="84" rx="44" ry="4" fill="#000" opacity=".12"/>${s}</svg>`}
 function cardArt(set){const c=PAL[set]||PAL.AUT;return `<svg viewBox="0 0 120 90" aria-hidden="true"><ellipse cx="60" cy="84" rx="26" ry="3" fill="#000" opacity=".12"/><rect x="40" y="8" width="40" height="74" rx="4" fill="${c[1]}"/><rect x="44" y="12" width="32" height="66" rx="2" fill="${c[0]}"/><rect x="47" y="18" width="26" height="22" rx="1" fill="${c[2]}"/><rect x="47" y="46" width="26" height="3" fill="${c[2]}" opacity=".7"/><rect x="47" y="53" width="20" height="3" fill="${c[2]}" opacity=".5"/></svg>`}
-const thumb=(o,fallback)=>o&&o.name&&PIMG[o.name]?`<img class="prod" src="${esc(PIMG[o.name])}" alt="" loading="lazy">`:o&&typeof o.img==='string'&&/^https:\/\/assets\.tcgdex\.net\//.test(o.img)?`<img src="${esc(o.img)}/low.webp" alt="" loading="lazy">`:fallback;
+const thumb=(o,fallback)=>o&&o.name&&PIMG[o.name]?`<img class="prod" src="${esc(PIMG[o.name])}" alt="" loading="lazy">`:o&&o.tcg&&IMG[o.tcg]&&!o.img?`<img src="${esc(IMG[o.tcg])}" alt="" loading="lazy">`:o&&typeof o.img==='string'&&okImg(o.img)?`<img src="${esc(/^https:\/\/assets\.tcgdex\.net\//.test(o.img)?o.img+'/low.webp':o.img)}" alt="" loading="lazy">`:fallback;
 /* Images de secours des cartes (autres sources quand TCGdex n'a pas l'image française) et images des produits scellés */
 let IMG={},PIMG={};const okImg=u=>typeof u==='string'&&/^https:\/\/(assets\.tcgdex\.net|images\.pokemontcg\.io|www\.pokepedia\.fr|cdn\.pokedexia\.com)\//.test(u);
 for(const[f,set]of[['img-map.json',j=>{IMG=j}],['products.json',j=>{PIMG=j}]])fetch(f).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const o={};for(const k in j)if(okImg(j[k]))o[k]=j[k];set(o);render()}).catch(()=>{});
@@ -201,8 +201,8 @@ function classeur(){const ql=q.trim().toLowerCase();
   <div class="tools">${[['all','Toutes'],['have','Possédées'],['miss','Manquantes'],['wish','Souhaits']].map(([k,l])=>`<button class="chip" data-own="${k}" aria-pressed="${own===k}">${l}</button>`).join('')}
   <input class="search" id="q" type="search" placeholder="Chercher un nom ou un n°" value="${esc(q)}" aria-label="Chercher">
   <button class="chip" id="fast" aria-pressed="${fast}">Saisie rapide : un appui = +1</button>${photoChip()}<button class="btn sm" data-act="scan">Scanner des cartes</button></div>
-  <p class="note"><b>${have}/${list.length} possédées · ${shown.length} affichée${shown.length>1?'s':''} · valeur ${eur(val)}</b> · ${photoMode?'mode photo : touche une carte pour lui donner ta photo':fast?'saisie rapide active : chaque appui ajoute un exemplaire':'touche une carte pour la quantité, le prix, la liste de souhaits et son historique'} · prix en rouge s'il date de plus de 7 jours</p>
-  ${list.length?(f.length?`<div class="binder stg">${leaves.map((l,i)=>`<section class="leaf"><div class="tiles">${l.map(c=>tile(c,st)).join('')}</div><span class="pgno">Page ${i+1}</span></section>`).join('')}</div>`:'<div class="empty">Aucune carte ne correspond.</div>'):'<div class="empty">Cette extension n\'a pas encore de liste de cartes. Touche « Modifier la liste » ou demande à Claude de la remplir.</div>'}`}
+  <div id="bnda"><p class="note"><b>${have}/${list.length} possédées · ${shown.length} affichée${shown.length>1?'s':''} · valeur ${eur(val)}</b> · ${photoMode?'mode photo : touche une carte pour lui donner ta photo':fast?'saisie rapide active : chaque appui ajoute un exemplaire':'touche une carte pour la quantité, le prix, la liste de souhaits et son historique'} · prix en rouge s'il date de plus de 7 jours</p>
+  ${list.length?(f.length?`<div class="binder stg">${leaves.map((l,i)=>`<section class="leaf"><div class="tiles">${l.map(c=>tile(c,st)).join('')}</div><span class="pgno">Page ${i+1}</span></section>`).join('')}</div>`:'<div class="empty">Aucune carte ne correspond.</div>'):'<div class="empty">Cette extension n\'a pas encore de liste de cartes. Touche « Modifier la liste » ou remplis-la.</div>'}</div>`}
 function tile(c,st){const o=st[c.id],qy=num(o?.qty),holo=qy>0&&HOLO.has(c.r);
   return `<button class="tile${qy?' own':''}" data-card="${esc(c.id)}" aria-label="${esc(c.nm+' '+c.n+(qy?', '+qy+' exemplaire'+(qy>1?'s':''):', manquante'))}"><span class="cf">${face(c,o)}${holo?'<span class="shine"></span>':''}${qy&&num(o?.ebay)?`<span class="pz">${/eBay/.test(o.src||'')?'🇫🇷 ':''}${eur(num(o.ebay))}</span>`:''}</span>${o?.wish&&!qy?'<span class="wh" title="Dans tes souhaits">♥</span>':''}${qy>1?`<span class="x">×${qy}</span>`:''}
    <span class="cap"><span class="nm">${esc(c.nm)}</span><span class="rt">${esc(RL[c.r]||c.r)}</span>${num(o?.ebay)?`<span class="pr${age(o.ebayDate)>7?' old':''}">${eur(num(o.ebay))}</span>`:''}</span></button>`}
@@ -589,7 +589,7 @@ function editS(id){const s=id?{...S[id]}:{qty:1};
   <div class="acts"><button class="btn" data-ok>Enregistrer</button><button class="btn alt" data-close>Annuler</button>${id?'<button class="btn warn" data-del>Supprimer</button>':''}</div>`,(el,close)=>{
    bindPhoto(el,s,cardArt('AUT'),1);
    el.querySelector('[data-ok]').onclick=()=>{const name=read(el,'name').trim();if(!name){toast('Donne un nom à la carte');return}
-     setS(id||nid(),{...s,name,num:read(el,'num').trim(),serie:read(el,'serie').trim(),rarity:read(el,'rarity').trim(),tcg:read(el,'tcg').trim().replace(/[^A-Za-z0-9.\-]/g,''),qty:Math.round(num(read(el,'qty'))),paid:num(read(el,'paid')),date:read(el,'date'),...priceOut(el,s)});close()};
+     setS(id||nid(),{...s,name,num:read(el,'num').trim(),serie:read(el,'serie').trim(),img:'',rarity:read(el,'rarity').trim(),tcg:read(el,'tcg').trim().replace(/[^A-Za-z0-9.\-]/g,''),qty:Math.round(num(read(el,'qty'))),paid:num(read(el,'paid')),date:read(el,'date'),...priceOut(el,s)});close();setTimeout(fillSingleImgs,600)};
    const d=el.querySelector('[data-del]');if(d)d.onclick=()=>{if(d.dataset.sure){setS(id,null);close()}else{d.dataset.sure=1;d.textContent='Confirmer la suppression'}}})}
 
 function editC(id){const b=cardInfo(id);if(!b)return;const c={qty:0,...getCard(id)};
@@ -601,7 +601,7 @@ function editC(id){const b=cardInfo(id);if(!b)return;const c={qty:0,...getCard(i
   <div class="form"><label class="full chk"><input type="checkbox" name="wish"${c.wish?' checked':''}> ♥ Dans ma liste de souhaits</label>${priceFields(c)}${photoField(c,cardArt('30C'))}<label class="full">Statut des doubles<select name="dup">${Object.entries(STAT).map(([k,l])=>`<option value="${k}"${(c.dup||'')===k?' selected':''}>${l}</option>`).join('')}</select></label></div>
   <p class="note"><a class="lk" href="${ebayUrl('pokemon '+b.nm.replace(/ \(.*\)/,'')+' '+b.n+' '+b.set)}" target="_blank" rel="noopener">Voir les ventes terminées sur eBay.fr</a></p>
   <div class="acts"><button class="btn" data-ok>Enregistrer</button>${num(c.qty)>0?'<button class="btn alt" data-ann>Annonce</button><button class="btn alt" data-sellc>Vendue…</button>':''}<button class="btn alt" data-close>Fermer</button></div></div></div>`,(el,close)=>{
-   const qv=el.querySelector('#qv');el.querySelector('[data-p]').onclick=()=>{c.qty=num(c.qty)+1;qv.textContent=c.qty;sfx('pop')};el.querySelector('[data-m]').onclick=()=>{c.qty=Math.max(0,num(c.qty)-1);qv.textContent=c.qty};
+   const qv=el.querySelector('#qv');const saveQ=()=>{qv.textContent=c.qty;setCard(id,{qty:0,...(getCard(id)||{}),qty:c.qty})};el.querySelector('[data-p]').onclick=()=>{c.qty=num(c.qty)+1;saveQ();sfx('pop')};el.querySelector('[data-m]').onclick=()=>{c.qty=Math.max(0,num(c.qty)-1);saveQ()};
    bindPhoto(el,c,cardArt('30C'),1);const sb=el.querySelector('[data-sellc]');if(sb)sb.onclick=()=>{close();sell('c:'+id)};const an=el.querySelector('[data-ann]');if(an)an.onclick=()=>{close();listing('c',id)};
    el.querySelector('[data-ok]').onclick=()=>{setCard(id,{...c,dup:el.querySelector('[name=dup]').value,wish:el.querySelector('[name=wish]').checked,...priceOut(el,c)});close()}},'wide')}
 
@@ -832,6 +832,24 @@ async function updatePrices(force){if(pricing||!db)return;pricing=true;const st=
   if(st)st.textContent=(Store.mode()==='local'?'Enregistré sur cet appareil':'Synchronisé')+(err?` · ${err} prix non récupérés (connexion ?)`:' · prix à jour')+(pjFresh()?` · cotes FR du ${fmtD(PJ.date)}`:' · pas encore de cotes FR')+` (${fr} cartes)`;
   if(force||ok||sealed)toast(`${ok} prix de cartes (dont ${fr} cotes FR)${sealed?` et ${sealed} de scellé`:''} mis à jour${none?` · ${none} sans prix`:''}${err?` · ${err} erreurs`:''}`);
   render()}
+/* Un ancien import avait créé un 2e classeur « 30e Anniversaire » : on range ses cartes dans le classeur intégré, puis on le supprime */
+function merge30(){let n=0,k0=0;for(const[k,s]of Object.entries(SETS)){if(!s||!/^30th(-c)?$/.test(String(s.tcg||'')))continue;k0++;
+    for(const c of binderCards(k)){const o=X[c.id];if(!o)continue;const m=SET.find(x=>x.tcg===c.tcg);
+      if(m){const cur=C[m.id];setC(m.id,cur?{...o,...cur,qty:Math.max(num(cur.qty),num(o.qty)),wish:!!(cur.wish||o.wish)}:o);n++}
+      delete X[c.id];save('setcards/'+c.id,null)}
+    delete SETS[k];save('sets/'+k,null);if(bnd===k)bnd='30C'}
+  if(k0){toast('Classeurs 30e Anniversaire réunis en un seul');render()}}
+/* Retrouve l'image d'une carte à l'unité : identifiant TCGdex, ou numéro + extension (ex. « MEP 080 », « 202/197 » + Flammes Obsidiennes) */
+let fillingS=false;
+async function fillSingleImgs(){if(fillingS)return;fillingS=true;try{
+  for(const[id,s]of Object.entries(S)){if(!s||s.img||(s.tcg&&IMG[s.tcg]))continue;let cid=s.tcg||'';
+    if(!cid){const nu=String(s.num||'').trim(),pm=nu.match(/^([A-Za-z]{2,5})\s*-?\s*(\d{1,4})$/),nm=nu.match(/^(\d{1,3})\s*\/\s*(\d{2,3})$/);
+      if(pm)cid=pm[1].toLowerCase()+'-'+pm[2].padStart(3,'0');
+      else if(nm){const sets=await allSets().catch(()=>[]),sn=normName(s.serie);const st=sets.find(x=>x.official===+nm[2]&&sn&&(sn.includes(normName(x.name))||normName(x.name).includes(sn)));if(st)cid=st.id+'-'+nm[1].padStart(3,'0')}}
+    if(!cid)continue;
+    if(IMG[cid]){setS(id,{...s,img:IMG[cid]});continue}
+    try{const j=await tcgJson('cards/'+encodeURIComponent(cid));if(j&&nameSim(s.name,j.name)>=.6){const u=typeof j.image==='string'?j.image:IMG[cid];if(u)setS(id,{...S[id],img:u})}}catch(e){}}
+  }finally{fillingS=false}}
 function autoPrices(){if(lsGet('pk_tcgd')!==today())updatePrices(false)}
 
 /* ---------- Importer une extension depuis TCGdex (liste, images, prix) ---------- */
@@ -904,7 +922,7 @@ main.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)retur
   else if(d.card){if(fast){const c={qty:0,...getCard(d.card)};setCard(d.card,{...c,qty:num(c.qty)+1});render();const n=main.querySelector(`[data-card="${d.card}"]`);if(n){n.classList.add('flash');n.focus()}}else editC(d.card)}});
 main.addEventListener('change',e=>{const s=e.target.closest('[data-stat]');if(!s)return;const[k,id]=s.dataset.stat.split(':');if(k==='c')setCard(id,{...getCard(id),dup:s.value});else setS(id,{...S[id],dup:s.value});toast('Statut mis à jour')});
 main.addEventListener('keydown',e=>{if(e.target.id==='hq'&&e.key==='Enter'){e.preventDefault();const v=e.target.value.trim();if(!v)return;tab='classeur';sec='all';own='all';q=v;bnd='30C';anim=true;try{history.replaceState(null,'','#classeur')}catch(x){}render();window.scrollTo({top:0})}});
-main.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;const pos=e.target.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)}});
+let qT=0;main.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;clearTimeout(qT);qT=setTimeout(()=>{const box=$('#bnda');if(!box)return;const tmp=document.createElement('div');tmp.innerHTML=classeur();const nb=tmp.querySelector('#bnda');if(nb)box.innerHTML=nb.innerHTML},350)}});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const sc=[...document.querySelectorAll('.scan')].pop();if(sc){if(sc._close)sc._close();else{sc.remove();render()}return}const r=document.querySelector('.rip');if(r){r.remove();return}const s=document.querySelector('.sheetbg');if(s){s.remove();render()}});
 
 /* ---------- Plein écran (masque la barre de Claude et du navigateur) ---------- */
@@ -944,7 +962,7 @@ render();
   const timer=setTimeout(()=>{st.textContent='Connexion lente : les données peuvent ne pas être à jour.'},10000);
   const sub=(col,setter,cur)=>db.collection(col).onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]={...v}});
       const loc=cur();for(const p in dirty)if(p.startsWith(col+'/')){const id=p.slice(col.length+1);if(loc[id])m[id]=loc[id];else delete m[id]}setter(m);
-      if(!snap.metadata.fromCache){loaded|=1<<COLS.indexOf(col);if(loaded===ALL){clearTimeout(timer);st.textContent=Store.mode()==='local'?'Enregistré sur cet appareil (mode local)':'Synchronisé';if(!sub.done){sub.done=1;anim=true;setTimeout(autoPrices,1200)}}}
+      if(!snap.metadata.fromCache){loaded|=1<<COLS.indexOf(col);if(loaded===ALL){clearTimeout(timer);st.textContent=Store.mode()==='local'?'Enregistré sur cet appareil (mode local)':'Synchronisé';if(!sub.done){sub.done=1;anim=true;setTimeout(autoPrices,1200);setTimeout(()=>{merge30();fillSingleImgs()},800)}}}
       if(!document.querySelector('.sheetbg')&&document.activeElement?.id!=='q')render()},
     err=>{clearTimeout(timer);st.textContent='Données inaccessibles ('+(err&&err.code||'erreur')+').'});
   sub('products',m=>P=m,()=>P);sub('cards30',m=>C=m,()=>C);sub('singles',m=>S=m,()=>S);sub('setcards',m=>X=m,()=>X);sub('sets',m=>SETS=m,()=>SETS);sub('meta',m=>META=m,()=>META);sub('history',m=>H=m,()=>H);sub('sales',m=>SA=m,()=>SA);
