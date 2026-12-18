@@ -55,22 +55,37 @@
     };
   }
 
-  /* ---------- Écran de connexion ---------- */
+  /* ---------- Écran de connexion et d'inscription ---------- */
   function loginScreen(auth) {
-    const bg = document.createElement('div'); bg.className = 'login';
-    bg.innerHTML = `<form class="login-box" autocomplete="on"><b>Ma collection</b><p>Connecte-toi pour retrouver ta collection sur tous tes appareils.</p>
-      <label>Adresse e-mail<input id="lg-mail" type="email" autocomplete="username" required></label>
-      <label>Mot de passe<input id="lg-pass" type="password" autocomplete="current-password" required></label>
-      <button class="btn" type="submit">Se connecter</button><p class="lg-err" role="alert"></p>
-      <button class="lg-link" type="button" data-reset>Mot de passe oublié</button></form>`;
-    document.body.appendChild(bg);
-    const f = bg.querySelector('form'), er = bg.querySelector('.lg-err');
-    f.addEventListener('submit', async e => {
-      e.preventDefault(); er.textContent = 'Connexion…';
-      try { await auth.signInWithEmailAndPassword($('#lg-mail').value.trim(), $('#lg-pass').value) }
-      catch (x) { er.textContent = /wrong-password|invalid-credential|user-not-found|invalid-login/.test(x.code || '') ? 'E-mail ou mot de passe incorrect.' : 'Connexion impossible (' + (x.code || 'erreur') + ').' }
-    });
-    bg.querySelector('[data-reset]').onclick = async () => { const m = $('#lg-mail').value.trim(); if (!m) { er.textContent = 'Tape d\'abord ton e-mail.'; return } try { await auth.sendPasswordResetEmail(m); er.textContent = 'E-mail de réinitialisation envoyé.' } catch (x) { er.textContent = 'Envoi impossible (' + (x.code || 'erreur') + ').' } };
+    const bg = document.createElement('div'); bg.className = 'login'; let signup = false;
+    const draw = () => {
+      bg.innerHTML = `<form class="login-box" autocomplete="on"><b>Ma collection</b><p>${signup ? 'Crée ton compte gratuit : ta collection sera synchronisée sur tous tes appareils.' : 'Connecte-toi pour retrouver ta collection sur tous tes appareils.'}</p>
+        <label>Adresse e-mail<input id="lg-mail" type="email" autocomplete="username" required></label>
+        <label>Mot de passe${signup ? ' (8 caractères minimum)' : ''}<input id="lg-pass" type="password" autocomplete="${signup ? 'new-password' : 'current-password'}" minlength="${signup ? 8 : 1}" required></label>
+        ${signup ? '<label>Confirme le mot de passe<input id="lg-pass2" type="password" autocomplete="new-password" minlength="8" required></label>' : ''}
+        <button class="btn" type="submit">${signup ? 'Créer mon compte' : 'Se connecter'}</button><p class="lg-err" role="alert"></p>
+        <button class="lg-link" type="button" data-sw>${signup ? 'J\'ai déjà un compte : me connecter' : 'Pas encore de compte ? En créer un'}</button>
+        ${signup ? '<p class="lg-small">Ton e-mail sert uniquement à te connecter. Ta collection est privée : personne d\'autre ne peut la voir.</p>' : '<button class="lg-link" type="button" data-reset>Mot de passe oublié</button>'}</form>`;
+      const f = bg.querySelector('form'), er = bg.querySelector('.lg-err');
+      bg.querySelector('[data-sw]').onclick = () => { signup = !signup; draw() };
+      f.addEventListener('submit', async e => {
+        e.preventDefault(); const m = $('#lg-mail').value.trim(), pw = $('#lg-pass').value;
+        if (signup) {
+          if (pw.length < 8) { er.textContent = 'Le mot de passe doit faire au moins 8 caractères.'; return }
+          if (pw !== $('#lg-pass2').value) { er.textContent = 'Les deux mots de passe ne correspondent pas.'; return }
+          er.textContent = 'Création du compte…';
+          try { await auth.createUserWithEmailAndPassword(m, pw) }
+          catch (x) { const c = x.code || ''; er.textContent = /email-already-in-use/.test(c) ? 'Un compte existe déjà avec cet e-mail : connecte-toi.' : /invalid-email/.test(c) ? 'Adresse e-mail invalide.' : /weak-password/.test(c) ? 'Mot de passe trop faible.' : /operation-not-allowed|admin-restricted/.test(c) ? 'Les inscriptions sont fermées pour le moment.' : 'Création impossible (' + (c || 'erreur') + ').' }
+          return;
+        }
+        er.textContent = 'Connexion…';
+        try { await auth.signInWithEmailAndPassword(m, pw) }
+        catch (x) { er.textContent = /wrong-password|invalid-credential|user-not-found|invalid-login/.test(x.code || '') ? 'E-mail ou mot de passe incorrect.' : 'Connexion impossible (' + (x.code || 'erreur') + ').' }
+      });
+      const rs = bg.querySelector('[data-reset]');
+      if (rs) rs.onclick = async () => { const m = $('#lg-mail').value.trim(); if (!m) { er.textContent = 'Tape d\'abord ton e-mail.'; return } try { await auth.sendPasswordResetEmail(m); er.textContent = 'E-mail de réinitialisation envoyé.' } catch (x) { er.textContent = 'Envoi impossible (' + (x.code || 'erreur') + ').' } };
+    };
+    draw(); document.body.appendChild(bg);
     return () => bg.remove();
   }
 
